@@ -5,7 +5,7 @@ title Security Hub – Systemkontext (C4 Level 1)
 
 LAYOUT_TOP_DOWN()
 
-Person(user, "Nutzer", "Möchte Links, Passwörter und E-Mail-Adressen prüfen und sich über aktuelle Sicherheitsvorfälle informieren.")
+Person(user, "Nutzer", "Möchte Links und E-Mail-Adressen prüfen, Passwörter erstellen und sich über aktuelle Sicherheitsvorfälle informieren.")
 Person(operator, "Betreiber / Entwickler", "Überwacht die Datensammlung und betreibt die Anwendung.")
 
 System(hub, "Security Hub", "Webanwendung mit Security-Checkern und einem Lagebild über Datenlecks und Sicherheitslücken der letzten 30 Tage.")

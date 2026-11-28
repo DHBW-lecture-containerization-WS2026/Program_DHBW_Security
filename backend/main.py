@@ -103,11 +103,16 @@ def local_url_warnings(url: HttpUrl) -> list[str]:
 async def analyze_url(request: URLRequest):
     api_key = os.getenv("GOOGLE_SAFE_BROWSING_API_KEY")
 
+    # Ohne Key kein Abgleich mit Google, die lokalen Prüfungen laufen trotzdem
     if not api_key:
-        raise HTTPException(
-            status_code=503,
-            detail="Google API-Key fehlt."
-        )
+        return {
+            "url": str(request.url),
+            "status": "not_checked",
+            "threats": [],
+            "threat_types": [],
+            "warnings": local_url_warnings(request.url),
+            "message": "Kein Google API-Key hinterlegt, nur lokal geprüft."
+        }
 
     endpoint = (
         "https://safebrowsing.googleapis.com"

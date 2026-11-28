@@ -1,6 +1,9 @@
 # Environment variables
 .env
 
+# Kubernetes secret
+k8s/secret.yaml
+
 # Python cache
 __pycache__/
 *.pyc

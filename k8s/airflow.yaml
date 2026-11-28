@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: airflow
+  labels:
+    app: airflow
+spec:
+  # standalone = alle Airflow-Teile in einem Container (Entwicklungsmodus),
+  # das lässt sich nicht skalieren. Für echten Betrieb müsste man Scheduler
+  # und API-Server trennen, siehe compose.yaml.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: airflow
+  # kein zweiter Airflow parallel beim Update
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: airflow
+    spec:
+      imagePullSecrets:
+        - name: regcred
+      # Ersetzt depends_on aus compose.yaml: Airflow startet erst,
+      # wenn PostgreSQL Verbindungen annimmt.
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:17-alpine
+          command: ["sh", "-c", "until pg_isready -h postgres -p 5432; do sleep 2; done"]
+      containers:
+        - name: airflow
+          image: ghcr.io/dhbw-lecture-containerization-ws2026/security-hub-airflow:latest
+          args: ["standalone"]
+          ports:
+            - containerPort: 8080
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: security-hub-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: security-hub-secrets
+                  key: POSTGRES_PASSWORD
+            - name: SECURITY_HUB_DATABASE_URL
+              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres:5432/securityhub
+            - name: AIRFLOW__DATABASE__SQL_ALCHEMY_CONN
+              value: postgresql+psycopg2://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres:5432/airflow
+            - name: AIRFLOW__CORE__EXECUTOR
+              value: LocalExecutor
+            - name: AIRFLOW__CORE__LOAD_EXAMPLES
+              value: "False"
+            - name: AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION
+              value: "False"
+            # UI ohne Login wie lokal. Geht nur, weil der Service unten nicht
+            # nach außen offen ist. Auf einem geteilten Cluster zu offen.
+            - name: AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS
+              value: "True"
+            - name: AIRFLOW__API_AUTH__JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: security-hub-secrets
+                  key: AIRFLOW_JWT_SECRET
+            - name: SECURITY_HUB_RETENTION_DAYS
+              valueFrom:
+                configMapKeyRef:
+                  name: security-hub-config
+                  key: SECURITY_HUB_RETENTION_DAYS
+            - name: NVD_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: security-hub-secrets
+                  key: NVD_API_KEY
+                  optional: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: airflow
+spec:
+  # von außen nur per kubectl port-forward
+  type: ClusterIP
+  selector:
+    app: airflow
+  ports:
+    - port: 8080
+      targetPort: 8080

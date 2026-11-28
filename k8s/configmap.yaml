@@ -1,0 +1,17 @@
+# Einstellungen ohne Geheimnisse
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: security-hub-config
+data:
+  SECURITY_HUB_RETENTION_DAYS: "30"
+---
+# Init-Skript für PostgreSQL, gleicher Inhalt wie db/init/01-create-airflow-db.sql.
+# Läuft nur beim ersten Start mit leerem Volume.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+data:
+  01-create-airflow-db.sql: |
+    CREATE DATABASE airflow;

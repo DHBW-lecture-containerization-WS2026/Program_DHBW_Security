@@ -5,7 +5,7 @@ title Security Hub – Container (C4 Level 2)
 
 LAYOUT_TOP_DOWN()
 
-Person(user, "Nutzer", "Prüft Links, Passwörter und E-Mail-Adressen, liest das Lagebild.")
+Person(user, "Nutzer", "Prüft Links und E-Mail-Adressen, erstellt Passwörter, liest das Lagebild.")
 Person(operator, "Betreiber / Entwickler", "Überwacht die Datensammlung.")
 
 System_Boundary(hub, "Security Hub") {

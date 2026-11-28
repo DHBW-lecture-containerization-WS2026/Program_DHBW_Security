@@ -99,7 +99,7 @@ def test_invalid_url(client):
     assert response.status_code == 422
 
 
-# TEST: Fehlender API-Key
+# TEST: Fehlender API-Key, dann nur die lokalen Prüfungen
 def test_missing_api_key(monkeypatch, client):
     monkeypatch.delenv(
         "GOOGLE_SAFE_BROWSING_API_KEY",
@@ -108,10 +108,12 @@ def test_missing_api_key(monkeypatch, client):
 
     response = client.post(
         "/api/analyze/url",
-        json={"url": "https://example.com"}
+        json={"url": "http://example.com"}
     )
 
-    assert response.status_code == 503
+    assert response.status_code == 200
+    assert response.json()["status"] == "not_checked"
+    assert any("http statt https" in w for w in response.json()["warnings"])
 
 
 

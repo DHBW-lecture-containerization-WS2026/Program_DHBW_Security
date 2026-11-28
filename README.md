@@ -2,10 +2,13 @@
 
 Security Hub ist eine Webanwendung, mit der Benutzer verschiedene Sicherheitsprüfungen an einem zentralen Ort durchführen können.
 
+Die Daten für das Lagebild holt ein Airflow-DAG einmal täglich und speichert sie in PostgreSQL. Die Weboberfläche zeigt sie als Balkendiagramm pro Quelle.
+
+![Lagebild](docs/lagebild.png)
+
 ## Features
 
 - **Email Leak Checker:** Überprüft, ob eine E-Mail-Adresse in bekannten Datenlecks vorkommt.
-- **Password Checker:** Prüft die Passwortstärke und ob ein Passwort in bekannten Leaks gefunden wurde.
 - **Password Generator:** Generiert sichere, zufällige Passwörter.
 - **URL Safety Checker:** Überprüft URLs auf bekannte Phishing- und Malware-Bedrohungen.
 - **Lagebild:** Dashboard mit neuen Datenlecks und Sicherheitslücken der letzten 30 Tage, täglich per Airflow gesammelt.
@@ -13,16 +16,41 @@ Security Hub ist eine Webanwendung, mit der Benutzer verschiedene Sicherheitspr�
 ## Verwendete APIs
 
 - **XposedOrNot:** Überprüfung von E-Mail-Datenlecks
-- **Have I Been Pwned:** Überprüfung kompromittierter Passwörter, Liste aller Datenlecks (Lagebild)
+- **Have I Been Pwned:** Liste aller Datenlecks (Lagebild)
 - **Google Safe Browsing:** Erkennung gefährlicher URLs
 - **CISA KEV:** Aktiv ausgenutzte Sicherheitslücken (Lagebild)
 - **NIST NVD:** Neu veröffentlichte CVEs (Lagebild)
 
-## Architektur
+## Team-Mitglieder
+- Michael Kurz
+- Bartolmay Can
+- Schayan Goudarzi
+- Maksym Mykhailych
+- Tim Bornemann
 
-C4-Container-Diagramm (Details und Kontextdiagramm in [docs/architecture.md](docs/architecture.md)):
+## Status
+
+### Branch to grade
+
+**main**
+
+### Status
+
+*In Bearbeitung*
+
+## C4 Diagramme
+
+Erklärung zu beiden Diagrammen in [docs/architecture.md](docs/architecture.md).
+
+### Context Diagramm
+
+![C4 Context](docs/c4/context.svg)
+
+### Container Diagramm
 
 ![C4 Container](docs/c4/container.svg)
+
+## Aufbau
 
 | Ordner | Inhalt |
 |---|---|
@@ -31,7 +59,11 @@ C4-Container-Diagramm (Details und Kontextdiagramm in [docs/architecture.md](doc
 | `pipeline/` | ETL-Code: Quellen abrufen, normalisieren, speichern. Unabhängig von Airflow |
 | `airflow/` | Dockerfile und DAG `security_feeds` |
 | `db/init/` | SQL, das beim ersten Start der Datenbank läuft |
+| `k8s/` | Kubernetes-Manifeste (PostgreSQL, Backend, Airflow) |
 | `tests/` | pytest-Tests |
+| `docs/` | C4-Diagramme und Architektur-Beschreibung |
+| `.devcontainer/` | Devcontainer für VS Code |
+| `.github/workflows/` | CI: Tests und Image-Build |
 
 ## Lokal starten
 
@@ -45,12 +77,39 @@ docker compose up --build
 
 Der erste Abruf dauert ein paar Minuten, weil NVD ohne API-Key nur langsam abgefragt werden darf.
 
-Tests ausführen:
+Ohne Google-API-Key prüft der Tab "Link prüfen" nur mit den eigenen Regeln, der Abgleich mit Google Safe Browsing fehlt dann.
+
+## Deployment auf Kubernetes
+
+Die Manifeste liegen in [k8s/](k8s/), die Anleitung dazu in [k8s/README.md](k8s/README.md). Wenn die Images in der ghcr liegen und die beiden Secrets aus der Anleitung angelegt sind, reicht:
+
+```bash
+kubectl apply -f k8s/
+```
+
+## Image Liste
+
+- `security-hub-backend`: FastAPI-App, liefert auch das Frontend aus. [Dockerfile](Dockerfile)
+- `security-hub-airflow`: Airflow mit dem DAG und dem Pipeline-Code. [airflow/Dockerfile](airflow/Dockerfile)
+- `postgres:17-alpine`: Datenbank, fertiges Image von Docker Hub
+
+Name in der ghcr: `ghcr.io/dhbw-lecture-containerization-ws2026/<image>:latest`
+
+## Tests
+
+Die Tests laufen bei jedem Push in GitHub Actions ([ci.yml](.github/workflows/ci.yml)). Lokal:
 
 ```bash
 pip install -r requirements.txt
 python -m pytest tests/
 ```
+
+- [test_pipeline.py](tests/test_pipeline.py): Parser der drei Quellen (HIBP, CISA KEV, NVD) und das Abruf-Zeitfenster
+- [test_url_checker.py](tests/test_url_checker.py): URL-Prüfung mit gemockter Google-API
+- [test_email_checker.py](tests/test_email_checker.py): E-Mail-Prüfung
+- [test_feeds_api.py](tests/test_feeds_api.py): Fehlerfälle der Lagebild-Endpunkte (Datenbank fehlt, ungültige Parameter)
+- [test_password_generator.py](tests/test_password_generator.py): Passwort-Generator
+- [test_health.py](tests/test_health.py): Health-Endpunkt
 
 ## Entwickeln im Devcontainer
 
@@ -78,13 +137,6 @@ Läuft parallel schon `docker compose up`, vorher `docker compose down` ausführ
 
 Airflow-Task, Datenbank und Dashboard übernehmen die neue Quelle automatisch.
 
-## Team-Mitglieder
-- Michael Kurz
-- Bartolmay Can
-- Schayan Goudarzi
-- Maksym Mykhailych
-- Tim Bornemann
-
 ## Projektziel
 
 Ziel ist die Entwicklung einer benutzerfreundlichen Plattform, die verschiedene Security-Tools kombiniert und das Sicherheitsbewusstsein der Benutzer verbessert.
@@ -93,6 +145,6 @@ Das Projekt entsteht im Rahmen einer Hochschulprojektarbeit zum Thema Containeri
 
 https://xposedornot.com/api_doc
 
-https://haveibeenpwned.com/API/v3?utm_source=#PwnedPasswords
+https://haveibeenpwned.com/API/v3
 
 https://developers.google.com/safe-browsing

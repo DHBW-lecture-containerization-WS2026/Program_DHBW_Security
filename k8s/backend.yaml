@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  # Das Backend speichert nichts selbst (alles liegt in PostgreSQL),
+  # deshalb können mehrere Pods parallel laufen.
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      # Login für die ghcr, siehe k8s/README.md
+      imagePullSecrets:
+        - name: regcred
+      containers:
+        - name: backend
+          image: ghcr.io/dhbw-lecture-containerization-ws2026/security-hub-backend:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: security-hub-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: security-hub-secrets
+                  key: POSTGRES_PASSWORD
+            - name: SECURITY_HUB_DATABASE_URL
+              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres:5432/securityhub
+            - name: GOOGLE_SAFE_BROWSING_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: security-hub-secrets
+                  key: GOOGLE_SAFE_BROWSING_API_KEY
+                  optional: true
+          # gleicher Endpunkt wie der HEALTHCHECK im Dockerfile
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          # Lokal gemessen (docker stats): ca. 45 MiB im Leerlauf, ca. 75 MiB
+          # und bis zu ein CPU-Kern unter Last
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  # Nach außen erreichbar, aber nur HTTP. Für einen Cluster im Internet
+  # gehört TLS davor.
+  type: LoadBalancer
+  selector:
+    app: backend
+  ports:
+    - port: 80
+      targetPort: 8000

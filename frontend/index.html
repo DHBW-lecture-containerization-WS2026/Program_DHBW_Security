@@ -701,7 +701,7 @@
         </svg>
         <div>
             <h1>Security Hub</h1>
-            <p>Prüfe Links, Passwörter und E-Mail-Adressen, bevor du ihnen vertraust.</p>
+            <p>Prüfe Links und E-Mail-Adressen, bevor du ihnen vertraust.</p>
         </div>
     </header>
 
@@ -1093,6 +1093,29 @@
                         "Der Link steht auf keiner Warnliste und zeigt keine " +
                         "typischen Tricks. Vertraue ihm trotzdem nur, wenn du " +
                         "den Absender kennst.",
+                        [],
+                        checked
+                    );
+                }
+            } else if (data.status === "not_checked") {
+                // kein Google-Key hinterlegt, nur die eigenen Prüfungen
+                if (warnings.length > 0) {
+                    renderVerdict(
+                        urlResult,
+                        "warning",
+                        "Auffällig",
+                        "Ohne Google-API-Key fehlt der Abgleich mit der Warnliste. " +
+                        "Der Link hat aber Merkmale, die oft bei Betrug vorkommen:",
+                        warnings,
+                        checked
+                    );
+                } else {
+                    renderVerdict(
+                        urlResult,
+                        "error",
+                        "Nur lokal geprüft",
+                        "Ohne Google-API-Key fehlt der Abgleich mit der Warnliste. " +
+                        "Die eigenen Prüfungen haben nichts Auffälliges gefunden.",
                         [],
                         checked
                     );
