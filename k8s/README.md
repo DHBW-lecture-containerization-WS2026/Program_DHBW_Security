@@ -1,6 +1,6 @@
 # Kubernetes
 
-Manifeste für PostgreSQL, Backend und Airflow, angelehnt an `compose.yaml`.
+Manifeste für PostgreSQL, Backend, Airflow und ClamAV, angelehnt an `compose.yaml`.
 
 | Datei | Inhalt |
 |---|---|
@@ -9,6 +9,7 @@ Manifeste für PostgreSQL, Backend und Airflow, angelehnt an `compose.yaml`.
 | `postgres.yaml` | PersistentVolumeClaim, Deployment, Service (intern) |
 | `backend.yaml` | Deployment mit 2 Replicas, Service (LoadBalancer) |
 | `airflow.yaml` | Deployment, Service (intern) |
+| `clamav.yaml` | PersistentVolumeClaim für die Signaturen, Deployment, Service (intern) |
 
 Getestet mit dem Kubernetes von Docker Desktop (v1.36).
 
@@ -61,6 +62,8 @@ Wer andere Namen nimmt, muss sie in `backend.yaml` und `airflow.yaml` anpassen.
 
    Airflow steht schnell auf `Running`, braucht danach aber noch ein paar Minuten für die Datenbank-Migration. Im Test kamen die ersten Daten im Lagebild nach gut sechs Minuten an.
 
+   ClamAV lädt beim ersten Start die Virensignaturen (ca. 300 MB) und wird erst danach `READY`. Bis dahin funktioniert im Tab „Datei prüfen“ nur die schnelle Prüfung per Hash. Der Pod braucht etwa 1 GiB RAM, beim Signatur-Update kurz bis zu 2,5 GiB.
+
 ## Zugriff
 
 - Web-App: `kubectl get service backend` zeigt die externe Adresse, die App liegt dann unter `http://<EXTERNAL-IP>/app` (Port 80, nicht 8000 wie lokal).
@@ -89,4 +92,4 @@ Mehr CPU oder RAM pro Pod: `resources` in `backend.yaml` ändern und neu anwende
 kubectl delete -f k8s/
 ```
 
-Das löscht auch den PersistentVolumeClaim und damit die Datenbank. `regcred` bleibt stehen.
+Das löscht auch die PersistentVolumeClaims und damit die Datenbank und die ClamAV-Signaturen. `regcred` bleibt stehen.

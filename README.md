@@ -11,6 +11,7 @@ Die Daten für das Lagebild holt ein Airflow-DAG einmal täglich und speichert s
 - **Email Leak Checker:** Überprüft, ob eine E-Mail-Adresse in bekannten Datenlecks vorkommt.
 - **Password Generator:** Generiert sichere, zufällige Passwörter.
 - **URL Safety Checker:** Überprüft URLs auf bekannte Phishing- und Malware-Bedrohungen.
+- **File Checker:** Prüft Dateien auf Schadsoftware. Schnell und privat per SHA-256-Abgleich (der Hash wird im Browser berechnet, die Datei bleibt lokal) oder gründlich per Upload und Scan mit ClamAV. Ganz ohne API-Key.
 - **Lagebild:** Dashboard mit neuen Datenlecks und Sicherheitslücken der letzten 30 Tage, täglich per Airflow gesammelt.
 
 ## Verwendete APIs
@@ -20,6 +21,9 @@ Die Daten für das Lagebild holt ein Airflow-DAG einmal täglich und speichert s
 - **Google Safe Browsing:** Erkennung gefährlicher URLs
 - **CISA KEV:** Aktiv ausgenutzte Sicherheitslücken (Lagebild)
 - **NIST NVD:** Neu veröffentlichte CVEs (Lagebild)
+- **Team Cymru Malware Hash Registry:** Bekannte Schadsoftware per Hash, Abfrage über DNS (Datei-Check)
+- **CIRCL hashlookup:** Bekannte, meist harmlose Dateien per Hash (Datei-Check)
+- **ClamAV:** Open-Source-Virenscanner, läuft als eigener Container (Datei-Check)
 
 ## Team-Mitglieder
 - Michael Kurz
@@ -54,12 +58,12 @@ Erklärung zu beiden Diagrammen in [docs/architecture.md](docs/architecture.md).
 
 | Ordner | Inhalt |
 |---|---|
-| `backend/` | FastAPI-App (Checker + `/api/feeds/*` für das Lagebild) |
+| `backend/` | FastAPI-App (Checker, `/api/analyze/file/*` für den Datei-Check, `/api/feeds/*` für das Lagebild) |
 | `frontend/` | Weboberfläche (eine HTML-Datei) |
 | `pipeline/` | ETL-Code: Quellen abrufen, normalisieren, speichern. Unabhängig von Airflow |
 | `airflow/` | Dockerfile und DAG `security_feeds` |
 | `db/init/` | SQL, das beim ersten Start der Datenbank läuft |
-| `k8s/` | Kubernetes-Manifeste (PostgreSQL, Backend, Airflow) |
+| `k8s/` | Kubernetes-Manifeste (PostgreSQL, Backend, Airflow, ClamAV) |
 | `tests/` | pytest-Tests |
 | `docs/` | C4-Diagramme und Architektur-Beschreibung |
 | `.devcontainer/` | Devcontainer für VS Code |
@@ -79,6 +83,8 @@ Der erste Abruf dauert ein paar Minuten, weil NVD ohne API-Key nur langsam abgef
 
 Ohne Google-API-Key prüft der Tab "Link prüfen" nur mit den eigenen Regeln, der Abgleich mit Google Safe Browsing fehlt dann.
 
+ClamAV lädt beim ersten Start die Virensignaturen (ca. 300 MB, danach im Volume `clamav-db`) und braucht etwa 1 GB RAM. Bis er bereit ist, funktioniert im Tab "Datei prüfen" nur die schnelle Prüfung per Hash. Zum Ausprobieren eignet sich die [EICAR-Testdatei](https://www.eicar.org/download-anti-malware-testfile/), eine harmlose Datei, die jeder Virenscanner meldet.
+
 ## Deployment auf Kubernetes
 
 Die Manifeste liegen in [k8s/](k8s/), die Anleitung dazu in [k8s/README.md](k8s/README.md). Wenn die Images in der ghcr liegen und die beiden Secrets aus der Anleitung angelegt sind, reicht:
@@ -92,6 +98,7 @@ kubectl apply -f k8s/
 - `security-hub-backend`: FastAPI-App, liefert auch das Frontend aus. [Dockerfile](Dockerfile)
 - `security-hub-airflow`: Airflow mit dem DAG und dem Pipeline-Code. [airflow/Dockerfile](airflow/Dockerfile)
 - `postgres:17-alpine`: Datenbank, fertiges Image von Docker Hub
+- `clamav/clamav:1.5.4`: Virenscanner für den Datei-Check, fertiges Image von Docker Hub
 
 Name in der ghcr: `ghcr.io/dhbw-lecture-containerization-ws2026/<image>:latest`
 
@@ -107,6 +114,7 @@ python -m pytest tests/
 - [test_pipeline.py](tests/test_pipeline.py): Parser der drei Quellen (HIBP, CISA KEV, NVD) und das Abruf-Zeitfenster
 - [test_url_checker.py](tests/test_url_checker.py): URL-Prüfung mit gemockter Google-API
 - [test_email_checker.py](tests/test_email_checker.py): E-Mail-Prüfung
+- [test_file_checker.py](tests/test_file_checker.py): Datei-Check mit gemocktem DNS/CIRCL und einem Fake-clamd, der das echte TCP-Protokoll spricht
 - [test_feeds_api.py](tests/test_feeds_api.py): Fehlerfälle der Lagebild-Endpunkte (Datenbank fehlt, ungültige Parameter)
 - [test_password_generator.py](tests/test_password_generator.py): Passwort-Generator
 - [test_health.py](tests/test_health.py): Health-Endpunkt
@@ -116,7 +124,7 @@ python -m pytest tests/
 Voraussetzung: Docker Desktop und VS Code mit der Erweiterung *Dev Containers*.
 
 1. Projekt in VS Code öffnen und **„Reopen in Container“** wählen (oder `F1` → *Dev Containers: Reopen in Container*).
-2. Beim ersten Mal werden Pakete installiert, Postgres und Airflow starten automatisch mit.
+2. Beim ersten Mal werden Pakete installiert, Postgres, Airflow und ClamAV starten automatisch mit.
 3. Im Terminal des Containers:
 
 ```bash

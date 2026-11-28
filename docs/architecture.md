@@ -8,9 +8,9 @@ Wer nutzt den Security Hub, und mit welchen externen Systemen spricht er?
 
 ![C4 Systemkontext](c4/context.svg)
 
-- **Nutzer** prüfen Links, erstellen Passwörter, prüfen E-Mail-Adressen und lesen das Lagebild.
+- **Nutzer** prüfen Links und Dateien, erstellen Passwörter, prüfen E-Mail-Adressen und lesen das Lagebild.
 - **Betreiber / Entwickler** überwachen die tägliche Datensammlung in Airflow.
-- **Google Safe Browsing** und **XposedOrNot** werden live bei jeder Prüfung abgefragt.
+- **Google Safe Browsing**, **XposedOrNot**, **Team Cymru** (per DNS) und **CIRCL hashlookup** werden live bei jeder Prüfung abgefragt.
 - **Have I Been Pwned**, **CISA KEV** und **NIST NVD** werden einmal täglich abgerufen. Die Daten der letzten 30 Tage werden gespeichert.
 
 ## Level 2: Container
@@ -22,8 +22,9 @@ Aus welchen lauffähigen Teilen besteht der Security Hub?
 | Container | Technologie | Aufgabe |
 |---|---|---|
 | Web-Frontend | HTML, CSS, JavaScript | Oberfläche im Browser, wird vom Backend ausgeliefert |
-| Backend-API | Python, FastAPI | Checker-Endpunkte (`/api/analyze/*`, `/api/generate/*`) und Lagebild-Endpunkte (`/api/feeds/*`) |
+| Backend-API | Python, FastAPI | Checker-Endpunkte (`/api/analyze/*`, `/api/generate/*`), Datei-Check (`/api/analyze/file/*`) und Lagebild-Endpunkte (`/api/feeds/*`) |
 | Airflow | Apache Airflow 3 | DAG `security_feeds`: täglicher Abruf aller Quellen, Speichern, Löschen nach 30 Tagen |
+| Virenscanner | ClamAV 1.5 | Scannt hochgeladene Dateien (clamd, TCP-Port 3310, nur intern). Aktualisiert seine Signaturen selbst |
 | Security-Datenbank | PostgreSQL 17 | Tabellen `sources`, `security_events`, `ingestion_runs` |
 | Airflow-Metadaten | PostgreSQL 17 | Interne Daten von Airflow (eigene Datenbank auf demselben Server) |
 
@@ -33,6 +34,12 @@ Aus welchen lauffähigen Teilen besteht der Security Hub?
 2. Für jede Quelle in `pipeline/sources/` läuft ein eigener Task: Daten abrufen, in ein einheitliches Format (`SecurityEvent`) umwandeln, per Upsert in `security_events` speichern.
 3. Der Task `cleanup` löscht Einträge, die älter als 30 Tage sind.
 4. Das Backend liest die Daten über `/api/feeds/summary`, das Frontend zeigt sie im Tab „Lagebild“.
+
+### Datenfluss Datei-Check
+
+- **Schnell und privat:** Der Browser berechnet den SHA-256 der Datei (`crypto.subtle`, ohne https ein JavaScript-Fallback). Nur der Hash geht an `/api/analyze/file/hash`. Das Backend fragt parallel Team Cymru (DNS-TXT-Abfrage auf `<hash>.hash.cymru.com`) und CIRCL hashlookup (REST) ab.
+- **Gründlich:** Die Datei geht per Upload an `/api/analyze/file/scan` (max. 25 MB, `FILE_SCAN_MAX_MB`). Das Backend streamt sie per `INSTREAM`-Befehl an clamd und macht gleichzeitig den Hash-Abgleich. Die Datei wird nur im Speicher gehalten, nicht gespeichert.
+- Ergebnis: `malware_detected`, `known_good`, `no_threat_found` (nur mit ClamAV) oder `unknown`. Fällt eine Quelle aus, liefern die anderen trotzdem ein Ergebnis.
 
 ## Diagramme bearbeiten
 

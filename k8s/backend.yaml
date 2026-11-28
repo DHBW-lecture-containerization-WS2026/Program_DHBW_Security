@@ -43,6 +43,13 @@ spec:
                   name: security-hub-secrets
                   key: GOOGLE_SAFE_BROWSING_API_KEY
                   optional: true
+            - name: CLAMAV_HOST
+              value: clamav
+            - name: FILE_SCAN_MAX_MB
+              valueFrom:
+                configMapKeyRef:
+                  name: security-hub-config
+                  key: FILE_SCAN_MAX_MB
           # gleicher Endpunkt wie der HEALTHCHECK im Dockerfile
           readinessProbe:
             httpGet:

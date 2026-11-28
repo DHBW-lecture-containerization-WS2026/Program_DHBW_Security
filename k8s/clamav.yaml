@@ -1,0 +1,85 @@
+# Virenscanner für den Datei-Checker. Das Backend schickt Uploads per TCP an
+# clamd (Port 3310). freshclam im selben Container hält die Signaturen aktuell.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: clamav-db
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      # Signaturen sind ca. 300 MB groß, beim Update kurz doppelt
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clamav
+  labels:
+    app: clamav
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: clamav
+  # Das Volume ist ReadWriteOnce, deshalb alten Pod zuerst beenden
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: clamav
+    spec:
+      containers:
+        - name: clamav
+          image: clamav/clamav:1.5.4
+          ports:
+            - containerPort: 3310
+          volumeMounts:
+            - name: clamav-db
+              mountPath: /var/lib/clamav
+          # clamd öffnet den Port erst, wenn alle Signaturen geladen sind.
+          # Beim ersten Start mit leerem Volume dauert der Download einige
+          # Minuten, deshalb bis zu 10 Minuten Zeit lassen.
+          startupProbe:
+            tcpSocket:
+              port: 3310
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: 3310
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["clamdcheck.sh"]
+            periodSeconds: 60
+            timeoutSeconds: 10
+          # Lokal gemessen (docker stats): ca. 1 GiB mit geladenen Signaturen.
+          # Beim Signatur-Update lädt clamd die neue Datenbank parallel zur
+          # alten, kurzzeitig also etwa das Doppelte.
+          resources:
+            requests:
+              cpu: 100m
+              memory: 1Gi
+            limits:
+              cpu: "1"
+              memory: 2560Mi
+      volumes:
+        - name: clamav-db
+          persistentVolumeClaim:
+            claimName: clamav-db
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clamav
+spec:
+  # Nur innerhalb des Clusters erreichbar
+  type: ClusterIP
+  selector:
+    app: clamav
+  ports:
+    - port: 3310
+      targetPort: 3310

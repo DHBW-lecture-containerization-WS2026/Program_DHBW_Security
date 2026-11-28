@@ -5,6 +5,8 @@ metadata:
   name: security-hub-config
 data:
   SECURITY_HUB_RETENTION_DAYS: "30"
+  # Maximale Dateigröße für den ClamAV-Scan
+  FILE_SCAN_MAX_MB: "25"
 ---
 # Init-Skript für PostgreSQL, gleicher Inhalt wie db/init/01-create-airflow-db.sql.
 # Läuft nur beim ersten Start mit leerem Volume.
