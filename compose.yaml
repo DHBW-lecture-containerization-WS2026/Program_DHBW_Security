@@ -4,6 +4,9 @@
 # Web-App:  http://localhost:8000/app
 # Airflow:  http://localhost:8080
 #
+# ClamAV lädt beim ersten Start die Virensignaturen (ca. 300 MB) und ist
+# erst danach bereit. Bis dahin funktioniert nur der Hash-Abgleich.
+#
 # Optionale Einstellungen (API-Keys, Passwörter) in .env, siehe .env.example
 
 x-database-url: &database-url
@@ -56,6 +59,8 @@ services:
     environment:
       <<: *database-url
       GOOGLE_SAFE_BROWSING_API_KEY: ${GOOGLE_SAFE_BROWSING_API_KEY:-}
+      CLAMAV_HOST: clamav
+      FILE_SCAN_MAX_MB: ${FILE_SCAN_MAX_MB:-25}
     volumes:
       # Lokale Entwicklung: HTML-Änderungen sind ohne Neubau sofort sichtbar
       - ./frontend:/app/frontend:ro
@@ -64,6 +69,19 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      # Bewusst ohne "service_healthy": Das Backend soll nicht minutenlang
+      # auf die Signaturen warten, der Datei-Scan meldet solange "nicht bereit"
+      clamav:
+        condition: service_started
+
+  # Virenscanner für hochgeladene Dateien. Nur intern erreichbar (Port 3310),
+  # freshclam im Container aktualisiert die Signaturen automatisch.
+  clamav:
+    image: clamav/clamav:1.5.4
+    volumes:
+      - clamav-db:/var/lib/clamav
+    # Das Image bringt einen eigenen HEALTHCHECK mit (clamdcheck.sh)
 
 volumes:
   pgdata:
+  clamav-db:

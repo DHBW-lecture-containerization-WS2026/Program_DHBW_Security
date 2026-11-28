@@ -13,6 +13,7 @@ services:
       SECURITY_HUB_DATABASE_URL: postgresql://${POSTGRES_USER:-securityhub}:${POSTGRES_PASSWORD:-securityhub}@postgres:5432/securityhub
       GOOGLE_SAFE_BROWSING_API_KEY: ${GOOGLE_SAFE_BROWSING_API_KEY:-}
       NVD_API_KEY: ${NVD_API_KEY:-}
+      CLAMAV_HOST: clamav
       PYTHONPATH: /workspaces/security-hub
     depends_on:
       postgres:

@@ -293,6 +293,7 @@
         .verdict.warning { --tone: var(--warning); --tone-bg: var(--warning-bg); }
         .verdict.ok      { --tone: var(--ok);      --tone-bg: var(--ok-bg); }
         .verdict.error   { --tone: var(--neutral); --tone-bg: var(--neutral-bg); }
+        .verdict.unknown { --tone: var(--neutral); --tone-bg: var(--neutral-bg); }
 
         .stamp {
             grid-row: span 3;
@@ -351,6 +352,133 @@
             color: var(--muted);
             font-size: 0.85rem;
             overflow-wrap: anywhere;
+        }
+
+        /* ---------- Datei prüfen ---------- */
+
+        .dropzone {
+            display: grid;
+            justify-items: center;
+            gap: 6px;
+            max-width: 620px;
+            padding: 28px 20px;
+            border: 1.5px dashed #b4bdb6;
+            border-radius: 12px;
+            background: #f7f9f7;
+            color: var(--muted);
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 120ms, background 120ms;
+        }
+
+        .dropzone:hover,
+        .dropzone.dragover {
+            border-color: var(--action);
+            background: #f4faf9;
+        }
+
+        .dropzone:focus-within {
+            outline: 3px solid color-mix(in srgb, var(--action) 45%, transparent);
+            outline-offset: 2px;
+        }
+
+        .dropzone.has-file {
+            border-style: solid;
+            border-color: var(--action);
+            background: #f4faf9;
+        }
+
+        /* Echtes Dateifeld bleibt für Tastatur und Screenreader bedienbar */
+        .dropzone input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        .dropzone svg {
+            width: 32px;
+            height: 32px;
+            color: var(--action);
+        }
+
+        .dropzone-title {
+            color: var(--ink);
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .dropzone-hint {
+            font-size: 0.875rem;
+        }
+
+        .mode-choice {
+            display: grid;
+            gap: 10px;
+            max-width: 620px;
+            margin: 24px 0 20px;
+            padding: 0;
+            border: none;
+        }
+
+        .mode-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+
+        .mode-option:has(input:checked) {
+            border-color: var(--action);
+            background: #f4faf9;
+        }
+
+        .mode-option input {
+            flex: none;
+            width: 18px;
+            height: 18px;
+            margin: 2px 0 0;
+            accent-color: var(--action);
+        }
+
+        .mode-option strong {
+            display: block;
+            color: var(--ink);
+            font-size: 1rem;
+        }
+
+        .scanner-state {
+            display: block;
+            margin-top: 6px;
+            font-size: 0.85rem;
+        }
+
+        .scanner-state.ready   { color: var(--ok); }
+        .scanner-state.waiting { color: var(--warning); }
+
+        .hash-details {
+            max-width: 620px;
+            margin-top: 28px;
+        }
+
+        .hash-details summary {
+            color: var(--action);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .hash-details form {
+            margin-top: 14px;
+        }
+
+        .hash-value {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
         }
 
         /* ---------- Passwort-Ausgabe ---------- */
@@ -701,7 +829,7 @@
         </svg>
         <div>
             <h1>Security Hub</h1>
-            <p>Prüfe Links und E-Mail-Adressen, bevor du ihnen vertraust.</p>
+            <p>Prüfe Links, Dateien und E-Mail-Adressen, bevor du ihnen vertraust.</p>
         </div>
     </header>
 
@@ -716,6 +844,15 @@
                     <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>
                 </svg>
                 Link prüfen
+            </button>
+            <button class="tab" role="tab" id="tab-file" aria-controls="panel-file"
+                    aria-selected="false" tabindex="-1">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 3 H6 V21 H18 V7 Z M14 3 V7 H18"/>
+                    <path d="M9 14 L11.5 16.5 L15.5 11.5" stroke-linecap="round"/>
+                </svg>
+                Datei prüfen
             </button>
             <button class="tab" role="tab" id="tab-password" aria-controls="panel-password"
                     aria-selected="false" tabindex="-1">
@@ -772,6 +909,87 @@
             </form>
 
             <div id="url-result" class="result" role="status" aria-live="polite"></div>
+        </section>
+
+        <!-- DATEI PRÜFEN -->
+        <section class="panel" role="tabpanel" id="panel-file"
+                 aria-labelledby="tab-file" hidden>
+            <h2>Ist diese Datei Schadsoftware?</h2>
+            <p class="lead">
+                Wir gleichen den Fingerabdruck (SHA-256) der Datei mit Listen bekannter
+                Schadsoftware und bekannter, harmloser Dateien ab. Auf Wunsch scannt
+                zusätzlich der Virenscanner ClamAV die Datei selbst.
+            </p>
+
+            <form id="file-form">
+                <label class="dropzone" id="file-drop" for="file-input">
+                    <input id="file-input" type="file">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round"
+                         stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 15 V4 M7.5 8.5 L12 4 L16.5 8.5"/>
+                        <path d="M4 15 V19 A1 1 0 0 0 5 20 H19 A1 1 0 0 0 20 19 V15"/>
+                    </svg>
+                    <span class="dropzone-title" id="file-name">
+                        Datei hierher ziehen oder <u>auswählen</u>
+                    </span>
+                    <span class="dropzone-hint" id="file-hint">
+                        Beliebiger Dateityp
+                    </span>
+                </label>
+
+                <fieldset class="mode-choice">
+                    <legend class="field-label">Prüfart</legend>
+
+                    <label class="mode-option">
+                        <input type="radio" name="file-mode" value="hash" checked>
+                        <span>
+                            <strong>Schnell und privat</strong>
+                            Nur der Fingerabdruck wird im Browser berechnet und
+                            abgeglichen. Die Datei verlässt deinen Rechner nicht.
+                        </span>
+                    </label>
+
+                    <label class="mode-option">
+                        <input type="radio" name="file-mode" value="scan">
+                        <span>
+                            <strong>Gründlich mit Virenscanner</strong>
+                            Die Datei wird an unseren Server übertragen und von
+                            ClamAV gescannt, aber nicht gespeichert.
+                            Erkennt auch Schadsoftware, die noch in keiner Liste steht.
+                            <span class="scanner-state" id="scanner-state"></span>
+                        </span>
+                    </label>
+                </fieldset>
+
+                <button id="file-button" class="primary" type="submit" disabled>
+                    Datei prüfen
+                </button>
+            </form>
+
+            <details class="hash-details">
+                <summary>Du hast nur einen SHA-256-Hash?</summary>
+                <form id="hash-form">
+                    <label class="field-label" for="hash-input">SHA-256</label>
+                    <div class="input-row">
+                        <input
+                            id="hash-input"
+                            type="text"
+                            autocomplete="off"
+                            spellcheck="false"
+                            placeholder="64 Zeichen, z. B. 275a021b…"
+                            pattern="\s*[0-9a-fA-F]{64}\s*"
+                            title="64 Hex-Zeichen (0-9, a-f)"
+                            required
+                        >
+                        <button id="hash-button" class="primary" type="submit">
+                            Hash prüfen
+                        </button>
+                    </div>
+                </form>
+            </details>
+
+            <div id="file-result" class="result" role="status" aria-live="polite"></div>
         </section>
 
         <!-- PASSWORT ERSTELLEN -->
@@ -863,6 +1081,9 @@
         Daten von
         <a href="https://developers.google.com/safe-browsing" rel="noopener">Google Safe Browsing</a>,
         <a href="https://xposedornot.com" rel="noopener">XposedOrNot</a>,
+        <a href="https://team-cymru.com/mhr" rel="noopener">Team Cymru</a>,
+        <a href="https://hashlookup.circl.lu" rel="noopener">CIRCL</a>,
+        <a href="https://www.clamav.net" rel="noopener">ClamAV</a>,
         <a href="https://haveibeenpwned.com" rel="noopener">Have I Been Pwned</a>,
         <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA</a>
         und
@@ -893,6 +1114,11 @@
         // Lagebild erst laden, wenn der Tab das erste Mal geöffnet wird
         if (tab.id === "tab-feeds" && !feedsLoaded) {
             loadFeeds();
+        }
+
+        // Status des Virenscanners erst beim Öffnen von "Datei prüfen" abfragen
+        if (tab.id === "tab-file" && !scannerLoaded) {
+            loadScannerStatus();
         }
     }
 
@@ -930,7 +1156,8 @@
         danger: "M12 7 V13 M12 17 V17.01",
         warning: "M12 7 V13 M12 17 V17.01",
         ok: "M6 12.5 L10.5 17 L18 8",
-        error: "M8 8 L16 16 M16 8 L8 16"
+        error: "M8 8 L16 16 M16 8 L8 16",
+        unknown: "M9.5 9.5 A2.5 2.5 0 1 1 13 11.8 C12.4 12.2 12 12.7 12 13.5 M12 17 V17.01"
     };
 
     function stampIcon(kind) {
@@ -1128,6 +1355,313 @@
             renderVerdict(urlResult, "error", "Nicht geprüft", error.message, [], "");
         } finally {
             urlButton.disabled = false;
+        }
+    });
+
+
+    // ----------------------------------
+    // DATEI PRÜFEN
+    // ----------------------------------
+
+    const fileForm = document.getElementById("file-form");
+    const fileInput = document.getElementById("file-input");
+    const fileDrop = document.getElementById("file-drop");
+    const fileNameLabel = document.getElementById("file-name");
+    const fileHint = document.getElementById("file-hint");
+    const fileButton = document.getElementById("file-button");
+    const fileResult = document.getElementById("file-result");
+    const scannerState = document.getElementById("scanner-state");
+    const hashForm = document.getElementById("hash-form");
+    const hashButton = document.getElementById("hash-button");
+
+    let selectedFile = null;
+    let scannerLoaded = false;
+    let maxUploadMb = 25;
+
+    function formatSize(bytes) {
+        if (bytes < 1024) return bytes + " Byte";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1).replace(".", ",") + " KB";
+        return (bytes / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
+    }
+
+    function selectFile(file) {
+        if (!file) return;
+        selectedFile = file;
+        fileNameLabel.textContent = file.name;
+        fileHint.textContent = formatSize(file.size) + " · Andere Datei wählen";
+        fileDrop.classList.add("has-file");
+        fileButton.disabled = false;
+        fileResult.replaceChildren();
+    }
+
+    fileInput.addEventListener("change", () => selectFile(fileInput.files[0]));
+
+    fileDrop.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        fileDrop.classList.add("dragover");
+    });
+    fileDrop.addEventListener("dragleave", () => fileDrop.classList.remove("dragover"));
+    fileDrop.addEventListener("drop", (event) => {
+        event.preventDefault();
+        fileDrop.classList.remove("dragover");
+        selectFile(event.dataTransfer.files[0]);
+    });
+
+    // Daneben fallengelassene Dateien nicht im Browser öffnen
+    window.addEventListener("dragover", (event) => event.preventDefault());
+    window.addEventListener("drop", (event) => event.preventDefault());
+
+    // Ersatz für crypto.subtle, das Browser nur über https oder localhost
+    // anbieten (z. B. fehlt es bei http://<Cluster-IP>/app)
+    function sha256Fallback(bytes) {
+        const primes = [];
+        for (let n = 2; primes.length < 64; n++) {
+            if (primes.every((p) => n % p)) primes.push(n);
+        }
+        const frac = (x) => ((x - Math.floor(x)) * 0x100000000) >>> 0;
+        const K = primes.map((p) => frac(Math.cbrt(p)));
+        const H = primes.slice(0, 8).map((p) => frac(Math.sqrt(p)));
+
+        const length = bytes.length;
+        const padded = new Uint8Array(((length + 9 + 63) >> 6) << 6);
+        padded.set(bytes);
+        padded[length] = 0x80;
+        const view = new DataView(padded.buffer);
+        view.setUint32(padded.length - 8, Math.floor(length / 0x20000000));
+        view.setUint32(padded.length - 4, (length << 3) >>> 0);
+
+        const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+        const W = new Uint32Array(64);
+
+        for (let offset = 0; offset < padded.length; offset += 64) {
+            for (let i = 0; i < 16; i++) W[i] = view.getUint32(offset + i * 4);
+            for (let i = 16; i < 64; i++) {
+                const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+                const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+                W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+            }
+
+            let [a, b, c, d, e, f, g, h] = H;
+            for (let i = 0; i < 64; i++) {
+                const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+                const ch = (e & f) ^ (~e & g);
+                const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+                const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+                const maj = (a & b) ^ (a & c) ^ (b & c);
+                const t2 = (S0 + maj) >>> 0;
+                h = g; g = f; f = e; e = (d + t1) >>> 0;
+                d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+            }
+            [a, b, c, d, e, f, g, h].forEach((value, i) => {
+                H[i] = (H[i] + value) >>> 0;
+            });
+        }
+
+        return H.map((value) => value.toString(16).padStart(8, "0")).join("");
+    }
+
+    async function sha256Hex(file) {
+        const buffer = await file.arrayBuffer();
+        if (window.crypto && crypto.subtle) {
+            const digest = await crypto.subtle.digest("SHA-256", buffer);
+            return Array.from(new Uint8Array(digest))
+                .map((byte) => byte.toString(16).padStart(2, "0"))
+                .join("");
+        }
+        return sha256Fallback(new Uint8Array(buffer));
+    }
+
+    async function loadScannerStatus() {
+        scannerLoaded = true;
+        scannerState.className = "scanner-state";
+        scannerState.textContent = "Virenscanner wird abgefragt …";
+
+        try {
+            const response = await fetch("/api/analyze/file/status");
+            const data = await response.json();
+            maxUploadMb = data.max_upload_mb || maxUploadMb;
+
+            if (data.clamav && data.clamav.available) {
+                const updated = new Date(data.clamav.updated);
+                const date = isNaN(updated)
+                    ? data.clamav.updated
+                    : updated.toLocaleDateString("de-DE");
+                scannerState.className = "scanner-state ready";
+                scannerState.textContent =
+                    "Bereit · Signaturen vom " + date + " · bis " + maxUploadMb + " MB";
+            } else {
+                scannerLoaded = false;   // beim nächsten Öffnen erneut fragen
+                scannerState.className = "scanner-state waiting";
+                scannerState.textContent =
+                    "ClamAV startet noch oder ist nicht erreichbar. " +
+                    "Die schnelle Prüfung funktioniert trotzdem.";
+            }
+        } catch (error) {
+            scannerLoaded = false;
+            scannerState.className = "scanner-state waiting";
+            scannerState.textContent = "Status des Virenscanners unbekannt.";
+        }
+    }
+
+    function sourceLines(sources) {
+        const lines = [];
+        const { clamav, cymru, circl } = sources;
+
+        if (clamav) {
+            if (!clamav.available) {
+                lines.push("ClamAV: nicht erreichbar, die Datei wurde nicht gescannt");
+            } else if (clamav.infected) {
+                lines.push("ClamAV: Schadsoftware erkannt (" + clamav.signature + ")");
+            } else {
+                lines.push("ClamAV: nichts gefunden");
+            }
+        }
+
+        if (!cymru.available) {
+            lines.push("Team Cymru: nicht erreichbar");
+        } else if (cymru.listed) {
+            const seen = new Date(cymru.last_seen).toLocaleDateString("de-DE");
+            lines.push(
+                "Team Cymru: als Schadsoftware gelistet, " + cymru.detection_rate +
+                " % der Virenscanner schlagen an (Stand " + seen + ")"
+            );
+        } else {
+            lines.push("Team Cymru: nicht als Schadsoftware gelistet");
+        }
+
+        if (!circl.available) {
+            lines.push("CIRCL: nicht erreichbar");
+        } else if (circl.known_malicious) {
+            lines.push("CIRCL: als bösartig markiert (" + circl.known_malicious + ")");
+        } else if (circl.known) {
+            let line = "CIRCL: bekannte Datei";
+            if (circl.file_name) line += " „" + circl.file_name + "“";
+            if (circl.source) line += " (Quelle: " + circl.source + ")";
+            lines.push(line);
+        } else {
+            lines.push("CIRCL: nicht in der Sammlung bekannter Dateien");
+        }
+
+        return lines;
+    }
+
+    function renderFileResult(data, file) {
+        const items = sourceLines(data.sources);
+        const meta = (file ? file.name + " · " + formatSize(file.size) + " · " : "") +
+            "SHA-256: " + data.sha256;
+
+        if (data.status === "malware_detected") {
+            renderVerdict(
+                fileResult, "danger", "Schadsoftware erkannt",
+                "Öffne die Datei nicht und lösche sie. Falls du sie schon geöffnet " +
+                "hast, prüfe deinen Rechner mit einem aktuellen Virenscanner.",
+                items, meta
+            );
+        } else if (data.status === "known_good") {
+            renderVerdict(
+                fileResult, "ok", "Bekannte, harmlose Datei",
+                "Die Datei ist in einer Sammlung bekannter Software verzeichnet, " +
+                "z. B. aus Betriebssystemen oder offiziellen Paketen.",
+                items, meta
+            );
+        } else if (data.status === "no_threat_found") {
+            renderVerdict(
+                fileResult, "ok", "Nichts gefunden",
+                "ClamAV hat keine Schadsoftware gefunden und die Datei steht auf " +
+                "keiner Warnliste. Ganz neue Schadsoftware kann trotzdem unerkannt bleiben.",
+                items, meta
+            );
+        } else if (data.status === "unknown") {
+            renderVerdict(
+                fileResult, "unknown", "Unbekannte Datei",
+                "Die Datei steht auf keiner Warnliste und ist auch nicht als harmlos " +
+                "bekannt. Bei eigenen Dokumenten ist das normal. Bei Programmen aus " +
+                "unbekannter Quelle hilft die gründliche Prüfung mit dem Virenscanner.",
+                items, meta
+            );
+        } else {
+            throw new Error("Der Server hat ein unbekanntes Ergebnis geliefert.");
+        }
+    }
+
+    async function readFileResponse(response) {
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+            if (response.status === 422) {
+                throw new Error("Das ist kein gültiger SHA-256-Hash (64 Zeichen 0-9 und a-f).");
+            }
+            throw new Error(
+                data && typeof data.detail === "string"
+                    ? data.detail
+                    : "Die Datei konnte nicht geprüft werden. Versuche es später erneut."
+            );
+        }
+        return data;
+    }
+
+    async function postHash(sha256) {
+        const response = await fetch("/api/analyze/file/hash", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sha256 })
+        });
+        return readFileResponse(response);
+    }
+
+    fileForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!selectedFile) return;
+
+        const file = selectedFile;
+        const mode = new FormData(fileForm).get("file-mode");
+        fileButton.disabled = true;
+
+        try {
+            let data;
+
+            if (mode === "scan") {
+                if (file.size > maxUploadMb * 1024 * 1024) {
+                    throw new Error(
+                        "Die Datei ist größer als " + maxUploadMb + " MB. " +
+                        "Nutze für große Dateien die schnelle Prüfung."
+                    );
+                }
+                showLoading(fileResult, "Datei wird hochgeladen und gescannt …");
+                const body = new FormData();
+                body.append("file", file);
+                const response = await fetch("/api/analyze/file/scan", {
+                    method: "POST",
+                    body
+                });
+                data = await readFileResponse(response);
+            } else {
+                showLoading(fileResult, "Fingerabdruck wird berechnet …");
+                const sha256 = await sha256Hex(file);
+                showLoading(fileResult, "Fingerabdruck wird abgeglichen …");
+                data = await postHash(sha256);
+            }
+
+            renderFileResult(data, file);
+
+        } catch (error) {
+            renderVerdict(fileResult, "error", "Nicht geprüft", error.message, [], "");
+        } finally {
+            fileButton.disabled = false;
+        }
+    });
+
+    hashForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        hashButton.disabled = true;
+        showLoading(fileResult, "Hash wird abgeglichen …");
+
+        try {
+            const sha256 = document.getElementById("hash-input").value.trim();
+            renderFileResult(await postHash(sha256), null);
+        } catch (error) {
+            renderVerdict(fileResult, "error", "Nicht geprüft", error.message, [], "");
+        } finally {
+            hashButton.disabled = false;
         }
     });
 

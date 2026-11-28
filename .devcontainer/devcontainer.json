@@ -6,9 +6,9 @@
     "service": "dev",
     "workspaceFolder": "/workspaces/security-hub",
 
-    // Postgres und Airflow laufen mit, das Backend startest du selbst im
+    // Postgres, Airflow und ClamAV laufen mit, das Backend startest du selbst im
     // Devcontainer (mit Auto-Reload), siehe postAttachCommand-Hinweis
-    "runServices": ["dev", "postgres", "airflow"],
+    "runServices": ["dev", "postgres", "airflow", "clamav"],
     "shutdownAction": "stopCompose",
 
     "features": {

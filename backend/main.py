@@ -13,9 +13,11 @@ from urllib.parse import quote
 from pydantic import EmailStr
 
 from backend.feeds import router as feeds_router
+from backend.files import router as files_router
 
 app = FastAPI(title="Security Hub")
 app.include_router(feeds_router)
+app.include_router(files_router)
 
 
 # Datenmodell für die URL-Eingabe

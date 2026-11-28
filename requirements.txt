@@ -6,3 +6,5 @@ respx==0.23.1
 pydantic==2.14.4
 email-validator==2.4.0
 psycopg[binary]==3.3.9
+python-multipart==0.0.33
+dnspython==2.9.2
