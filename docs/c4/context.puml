@@ -5,7 +5,7 @@ title Security Hub – Systemkontext (C4 Level 1)
 
 LAYOUT_TOP_DOWN()
 
-Person(user, "Nutzer", "Möchte Links, Dateien und E-Mail-Adressen prüfen, Passwörter erstellen und sich über aktuelle Sicherheitsvorfälle informieren.")
+Person(user, "Nutzer", "Möchte Links, Dateien und E-Mail-Adressen prüfen, Passwörter erstellen, bei einem Datenleck optional einen Bibelvers abrufen und sich über aktuelle Sicherheitsvorfälle informieren.")
 Person(operator, "Betreiber / Entwickler", "Überwacht die Datensammlung und betreibt die Anwendung.")
 
 System(hub, "Security Hub", "Webanwendung mit Security-Checkern und einem Lagebild über Datenlecks und Sicherheitslücken der letzten 30 Tage.")
@@ -17,6 +17,7 @@ System_Ext(circl, "CIRCL hashlookup", "Datenbank mit Hashes bekannter, meist har
 System_Ext(hibp, "Have I Been Pwned", "Katalog öffentlich bekannter Datenlecks.")
 System_Ext(kev, "CISA KEV", "Katalog aktiv ausgenutzter Sicherheitslücken.")
 System_Ext(nvd, "NIST NVD", "Datenbank aller veröffentlichten CVEs.")
+System_Ext(bible, "GetBible API", "Bibeltexte, hier die Schlachter-Bibel 1951. Kein API-Key nötig.")
 
 Rel(user, hub, "Prüft Links, Dateien und Passwörter, erstellt Passwörter, prüft E-Mails, liest das Lagebild", "HTTPS")
 Rel(operator, hub, "Überwacht und startet Datenabrufe", "HTTPS")
@@ -28,6 +29,7 @@ Rel(hub, circl, "Prüft Datei-Hashes", "HTTPS/JSON")
 Rel(hub, hibp, "Ruft täglich neue Datenlecks ab, prüft Passwort-Hashpräfixe", "HTTPS/JSON")
 Rel(hub, kev, "Ruft täglich neue ausgenutzte Lücken ab", "HTTPS/JSON")
 Rel(hub, nvd, "Ruft täglich neue CVEs ab", "HTTPS/JSON")
+Rel(hub, bible, "Ruft einen zufälligen Bibelvers ab (Ein Wort der Hoffnung)", "HTTPS/JSON")
 
 SHOW_LEGEND()
 @enduml

@@ -11,6 +11,7 @@ Wer nutzt den Security Hub, und mit welchen externen Systemen spricht er?
 - **Nutzer** prüfen Links, Dateien und Passwörter, erstellen Passwörter, prüfen E-Mail-Adressen und lesen das Lagebild.
 - **Betreiber / Entwickler** überwachen die tägliche Datensammlung in Airflow.
 - **Google Safe Browsing**, **XposedOrNot**, **Team Cymru** (per DNS), **CIRCL hashlookup** und **Pwned Passwords** (Have I Been Pwned) werden live bei jeder Prüfung abgefragt.
+- **GetBible API** liefert nach einem gefundenen E-Mail-Leak auf Wunsch einen zufälligen Vers aus der Schlachter-Bibel 1951 („Ein Wort der Hoffnung“).
 - **Have I Been Pwned**, **CISA KEV** und **NIST NVD** werden einmal täglich abgerufen. Die Daten der letzten 30 Tage werden gespeichert.
 
 ## Level 2: Container
@@ -22,7 +23,7 @@ Aus welchen lauffähigen Teilen besteht der Security Hub?
 | Container | Technologie | Aufgabe |
 |---|---|---|
 | Web-Frontend | HTML, CSS, JavaScript | Oberfläche im Browser, wird vom Backend ausgeliefert |
-| Backend-API | Python, FastAPI | Checker-Endpunkte (`/api/analyze/*`, `/api/generate/*`), Datei-Check (`/api/analyze/file/*`) und Lagebild-Endpunkte (`/api/feeds/*`) |
+| Backend-API | Python, FastAPI | Checker-Endpunkte (`/api/analyze/*`, `/api/generate/*`), Bibelvers (`/api/hope`), Datei-Check (`/api/analyze/file/*`) und Lagebild-Endpunkte (`/api/feeds/*`) |
 | Airflow | Apache Airflow 3 | DAG `security_feeds`: täglicher Abruf aller Quellen, Speichern, Löschen nach 30 Tagen |
 | Virenscanner | ClamAV 1.5 | Scannt hochgeladene Dateien (clamd, TCP-Port 3310, nur intern). Aktualisiert seine Signaturen selbst |
 | Security-Datenbank | PostgreSQL 17 | Tabellen `sources`, `security_events`, `ingestion_runs` |
