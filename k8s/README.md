@@ -16,9 +16,8 @@ Getestet mit dem Kubernetes von Docker Desktop (v1.36).
 ## Images
 
 Backend- und Airflow-Image müssen in der ghcr liegen, bevor man deployt. Die CI
-baut und pusht sie bei jedem Push auf `main` automatisch (`.github/workflows/ci.yml`).
-
-Von Hand geht es so:
+baut sie bei jedem Push, hochgeladen werden sie von Hand (die Kurs-Org lässt den
+CI-Token keine Packages schreiben):
 
 ```bash
 docker login ghcr.io
