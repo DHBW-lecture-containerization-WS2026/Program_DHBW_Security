@@ -64,7 +64,7 @@ Erklärung zu beiden Diagrammen in [docs/architecture.md](docs/architecture.md).
 
 | Ordner | Inhalt |
 |---|---|
-| `backend/` | FastAPI-App (Checker, `/api/analyze/file/*` für den Datei-Check, `/api/feeds/*` für das Lagebild) |
+| `backend/` | FastAPI-App (Checker, `/api/analyze/file/*` für den Datei-Check, `/api/feeds/*` für das Lagebild, `/api/hope` für Bibelverse) |
 | `frontend/` | Weboberfläche (eine HTML-Datei) |
 | `pipeline/` | ETL-Code: Quellen abrufen, normalisieren, speichern. Unabhängig von Airflow |
 | `airflow/` | Dockerfile und DAG `security_feeds` |
