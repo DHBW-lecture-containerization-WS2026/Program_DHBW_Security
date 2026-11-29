@@ -1218,6 +1218,7 @@
 
         .feeds-toolbar {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
@@ -1928,6 +1929,9 @@
                 <span id="feeds-status" role="status" aria-live="polite"></span>
                 <button id="feeds-refresh" class="secondary" type="button">
                     Neu laden
+                </button>
+                <button id="feeds-search" class="secondary" type="button" hidden>
+                    Zur Suche
                 </button>
             </div>
 
@@ -3151,6 +3155,8 @@
     const feedsContent = document.getElementById("feeds-content");
     const feedsStatus = document.getElementById("feeds-status");
     const feedsRefresh = document.getElementById("feeds-refresh");
+    const feedsSearch = document.getElementById("feeds-search");
+    feedsSearch.addEventListener("click", () => explorerQuery.focus());
 
     const SEVERITY_LABELS = {
         critical: "kritisch",
@@ -3463,6 +3469,7 @@
                 error.message, [], "");
         } finally {
             feedsRefresh.disabled = false;
+            feedsSearch.hidden = explorer.hidden;
         }
     }
 
