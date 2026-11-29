@@ -11,6 +11,7 @@ Die Daten für das Lagebild holt ein Airflow-DAG einmal täglich und speichert s
 ## Features
 
 - **Email Leak Checker:** Überprüft, ob eine E-Mail-Adresse in bekannten Datenlecks vorkommt.
+- **Ein Wort der Hoffnung:** Bei einem erkannten E-Mail-Datenleck kann der Benutzer optional eine von neun ausgewählten Bibelstellen aus der Schlachter-Bibel 1951 abrufen. Die Auswahl erfolgt zufällig über die GetBible API.
 - **Passwörter:** Generator für zufällige Passwörter (Zeichengruppen wählbar) und Passphrasen aus der EFF-Wortliste. Prüfung bestehender Passwörter: Stärke-Analyse im Browser (Muster, Jahreszahlen, häufige Passwörter, geschätzte Knackzeit) und Leak-Check per k-Anonymität, bei dem nur die ersten 5 Zeichen des SHA-1-Hashes den Browser verlassen.
 - **URL Safety Checker:** Überprüft URLs auf bekannte Phishing- und Malware-Bedrohungen.
 - **File Checker:** Prüft Dateien auf Schadsoftware. Schnell und privat per SHA-256-Abgleich (der Hash wird im Browser berechnet, die Datei bleibt lokal) oder gründlich per Upload und Scan mit ClamAV. Ganz ohne API-Key.
@@ -28,6 +29,7 @@ Die Daten für das Lagebild holt ein Airflow-DAG einmal täglich und speichert s
 - **Team Cymru Malware Hash Registry:** Bekannte Schadsoftware per Hash, Abfrage über DNS (Datei-Check)
 - **CIRCL hashlookup:** Bekannte, meist harmlose Dateien per Hash (Datei-Check)
 - **ClamAV:** Open-Source-Virenscanner, läuft als eigener Container (Datei-Check)
+- **GetBible API V2:** Zufälliger Abruf ausgewählter Bibelstellen aus der Schlachter-Bibel 1951 (Ein Wort der Hoffnung). Kein API-Key erforderlich.
 
 ## Teammitglieder
 - Michael Kurz

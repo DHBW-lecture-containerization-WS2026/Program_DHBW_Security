@@ -1541,6 +1541,64 @@
                 animation: none;
             }
         }
+
+    
+    /* ---------- Ein Wort der Hoffnung ---------- */
+
+    .hope-panel {
+        margin-top: 24px;
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #f4faf9;
+        text-align: center;
+    }
+
+    .hope-button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        background: var(--action);
+        color: #ffffff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 160ms;
+    }
+
+    .hope-button:hover {
+        background: var(--action-dark);
+    }
+
+    .hope-button:disabled {
+        opacity: 0.6;
+        cursor: progress;
+    }
+
+    .hope-verse {
+        font-size: 1.15rem;
+        font-family: Georgia, serif;
+        font-style: italic;
+        line-height: 1.8;
+        color: var(--ink);
+        margin: 20px 0 10px;
+    }
+
+    .hope-reference {
+        color: var(--action);
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin: 10px 0 0;
+    }
+
+    .hope-reference:empty {
+        display: none;
+    }
+
+    .hope-verse[hidden] {
+        display: none;
+    }
+
     </style>
 </head>
 
@@ -3102,6 +3160,68 @@
     const emailResult = document.getElementById("email-result");
     const emailButton = document.getElementById("email-button");
 
+        
+    // Wort der Hoffnung
+    function appendHopeButton(target) {
+
+        const panel = document.createElement("section");
+        panel.className = "hope-panel";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "hope-button";
+        button.textContent = "Ein Wort der Hoffnung";
+
+        const output = document.createElement("blockquote");
+        output.className = "hope-verse";
+        output.setAttribute("role", "status");
+        output.hidden = true;
+
+        const reference = document.createElement("p");
+        reference.className = "hope-reference";
+
+        panel.appendChild(button);
+        panel.appendChild(output);
+        panel.appendChild(reference);
+        target.appendChild(panel);
+
+        button.addEventListener("click", async () => {
+
+            button.disabled = true;
+
+            output.hidden = false;
+            output.textContent = "Bibelvers wird geladen …";
+            reference.textContent = "";
+
+            try {
+
+                const response = await fetch("/api/hope", {
+                    cache: "no-store"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Bibel-API nicht verfügbar");
+                }
+
+                const data = await response.json();
+
+                output.textContent = "„" + data.verse + "“";
+
+                reference.textContent =
+                    data.reference + " · " + data.translation;
+
+            } catch (error) {
+
+                output.textContent =
+                    "Der Bibelvers konnte momentan nicht geladen werden.";
+
+            } finally {
+
+                button.disabled = false;
+            }
+        });
+    }
+    
     emailForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
@@ -3142,7 +3262,8 @@
                     "die Zwei-Faktor-Anmeldung.",
                     data.breaches,
                     "Geprüft: " + email
-                );
+                ); 
+                appendHopeButton(emailResult);
             } else if (data.status === "no_known_breach") {
                 renderVerdict(
                     emailResult,

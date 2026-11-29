@@ -12,11 +12,13 @@ from pydantic import EmailStr
 from backend.feeds import router as feeds_router
 from backend.files import router as files_router
 from backend.passwords import router as passwords_router
+from backend.hope import router as hope_router
 
 app = FastAPI(title="Security Hub")
 app.include_router(feeds_router)
 app.include_router(files_router)
 app.include_router(passwords_router)
+app.include_router(hope_router)
 
 
 # Datenmodell für die URL-Eingabe
