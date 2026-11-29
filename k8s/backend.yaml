@@ -45,6 +45,10 @@ spec:
                   optional: true
             - name: CLAMAV_HOST
               value: clamav
+            # Muss hier stehen: weil der Service "clamav" heißt, setzt Kubernetes
+            # sonst selbst CLAMAV_PORT=tcp://<ip>:3310 und der Datei-Scan gibt 500
+            - name: CLAMAV_PORT
+              value: "3310"
             - name: FILE_SCAN_MAX_MB
               valueFrom:
                 configMapKeyRef:
@@ -62,15 +66,16 @@ spec:
               port: 8000
             initialDelaySeconds: 10
             periodSeconds: 30
-          # Lokal gemessen (docker stats): ca. 45 MiB im Leerlauf, ca. 75 MiB
-          # und bis zu ein CPU-Kern unter Last
+          # Lokal gemessen (docker stats): ca. 60 MiB im Leerlauf, bis zu ein
+          # CPU-Kern unter Last. Beim Datei-Scan liegt der Upload (max. 25 MB)
+          # im Speicher, deshalb Luft nach oben.
           resources:
             requests:
               cpu: 100m
               memory: 128Mi
             limits:
               cpu: "1"
-              memory: 256Mi
+              memory: 512Mi
 ---
 apiVersion: v1
 kind: Service

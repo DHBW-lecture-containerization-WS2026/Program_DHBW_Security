@@ -1,5 +1,7 @@
 # Security Hub
 
+## Project Description
+
 Security Hub ist eine Webanwendung, mit der Benutzer verschiedene Sicherheitsprüfungen an einem zentralen Ort durchführen können.
 
 Die Daten für das Lagebild holt ein Airflow-DAG einmal täglich und speichert sie in PostgreSQL. Die Weboberfläche zeigt sie als Balkendiagramm pro Quelle.
@@ -27,7 +29,7 @@ Die Daten für das Lagebild holt ein Airflow-DAG einmal täglich und speichert s
 - **CIRCL hashlookup:** Bekannte, meist harmlose Dateien per Hash (Datei-Check)
 - **ClamAV:** Open-Source-Virenscanner, läuft als eigener Container (Datei-Check)
 
-## Team-Mitglieder
+## Teammitglieder
 - Michael Kurz
 - Bartolmay Can
 - Schayan Goudarzi
@@ -87,7 +89,7 @@ Ohne Google-API-Key prüft der Tab "Link prüfen" nur mit den eigenen Regeln, de
 
 ClamAV lädt beim ersten Start die Virensignaturen (ca. 300 MB, danach im Volume `clamav-db`) und braucht etwa 1 GB RAM. Bis er bereit ist, funktioniert im Tab "Datei prüfen" nur die schnelle Prüfung per Hash. Zum Ausprobieren eignet sich die [EICAR-Testdatei](https://www.eicar.org/download-anti-malware-testfile/), eine harmlose Datei, die jeder Virenscanner meldet.
 
-## Deployment auf Kubernetes
+## Kubernetes Deployment Manifest
 
 Die Manifeste liegen in [k8s/](k8s/), die Anleitung dazu in [k8s/README.md](k8s/README.md). Wenn die Images in der ghcr liegen und die beiden Secrets aus der Anleitung angelegt sind, reicht:
 
@@ -121,7 +123,7 @@ python -m pytest tests/
 - [test_password_generator.py](tests/test_password_generator.py): Passwort-Generator, Passphrasen und Leak-Check-Proxy (Padding wird herausgefiltert, nur 5-stellige Präfixe erlaubt)
 - [test_health.py](tests/test_health.py): Health-Endpunkt
 
-## Entwickeln im Devcontainer
+## Devcontainer Konfiguration
 
 Voraussetzung: Docker Desktop und VS Code mit der Erweiterung *Dev Containers*.
 
