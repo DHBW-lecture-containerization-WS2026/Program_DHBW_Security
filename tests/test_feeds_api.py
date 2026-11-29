@@ -29,3 +29,17 @@ def test_feeds_database_unreachable(monkeypatch, client):
 def test_feeds_invalid_parameters(client):
     assert client.get("/api/feeds/summary?days=90").status_code == 422
     assert client.get("/api/feeds/events?severity=egal").status_code == 422
+
+
+# TEST: Suchtext mit Platzhalterzeichen wird wörtlich gesucht
+def test_like_pattern_escapes_wildcards():
+    from backend.feeds import like_pattern
+
+    assert like_pattern("50%_a") == "%50\\%\\_a%"
+
+
+# TEST: Ungültige Such- und Zeitraum-Parameter
+def test_feeds_events_invalid_search(client):
+    assert client.get("/api/feeds/events?days=0").status_code == 422
+    assert client.get("/api/feeds/events?days=31").status_code == 422
+    assert client.get("/api/feeds/events?q=" + "x" * 101).status_code == 422

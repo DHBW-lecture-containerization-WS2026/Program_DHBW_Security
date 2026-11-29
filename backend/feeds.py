@@ -166,26 +166,56 @@ def feeds_summary(
         }
 
 
+def like_pattern(text: str) -> str:
+    """Suchtext für ILIKE, Platzhalterzeichen werden wörtlich genommen."""
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
 @router.get("/events")
 def feeds_events(
     source: str | None = None,
     severity: str | None = Query(default=None, pattern="^(critical|high|medium|low|unknown)$"),
+    q: str | None = Query(default=None, max_length=100),
+    days: int | None = Query(default=None, ge=1, le=30),
     limit: int = Query(default=20, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ):
+    search = q.strip() if q and q.strip() else None
+
     with database() as conn:
         try:
             rows = conn.execute(
                 """
-                SELECT * FROM security_events
+                SELECT *, count(*) OVER () AS total_count
+                FROM security_events
                 WHERE (%(source)s::text IS NULL OR source = %(source)s)
                   AND (%(severity)s::text IS NULL OR severity = %(severity)s)
-                ORDER BY event_date DESC
+                  AND (%(days)s::int IS NULL
+                       OR event_date >= now() - make_interval(days => %(days)s::int))
+                  AND (%(pattern)s::text IS NULL
+                       OR title ILIKE %(pattern)s
+                       OR description ILIKE %(pattern)s
+                       OR external_id ILIKE %(pattern)s
+                       OR data::text ILIKE %(pattern)s)
+                ORDER BY event_date DESC, external_id
                 LIMIT %(limit)s OFFSET %(offset)s
                 """,
-                {"source": source, "severity": severity, "limit": limit, "offset": offset},
+                {
+                    "source": source,
+                    "severity": severity,
+                    "days": days,
+                    "pattern": like_pattern(search) if search else None,
+                    "limit": limit,
+                    "offset": offset,
+                },
             ).fetchall()
         except psycopg.errors.UndefinedTable:
-            return {"events": [], "message": NO_DATA_MESSAGE}
+            return {"events": [], "total": 0, "message": NO_DATA_MESSAGE}
 
-        return {"events": [serialize_event(row) for row in rows]}
+        return {
+            "events": [serialize_event(row) for row in rows],
+            "total": rows[0]["total_count"] if rows else 0,
+            "limit": limit,
+            "offset": offset,
+        }

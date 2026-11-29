@@ -9,15 +9,17 @@ Die Daten für das Lagebild holt ein Airflow-DAG einmal täglich und speichert s
 ## Features
 
 - **Email Leak Checker:** Überprüft, ob eine E-Mail-Adresse in bekannten Datenlecks vorkommt.
-- **Password Generator:** Generiert sichere, zufällige Passwörter.
+- **Passwörter:** Generator für zufällige Passwörter (Zeichengruppen wählbar) und Passphrasen aus der EFF-Wortliste. Prüfung bestehender Passwörter: Stärke-Analyse im Browser (Muster, Jahreszahlen, häufige Passwörter, geschätzte Knackzeit) und Leak-Check per k-Anonymität, bei dem nur die ersten 5 Zeichen des SHA-1-Hashes den Browser verlassen.
 - **URL Safety Checker:** Überprüft URLs auf bekannte Phishing- und Malware-Bedrohungen.
 - **File Checker:** Prüft Dateien auf Schadsoftware. Schnell und privat per SHA-256-Abgleich (der Hash wird im Browser berechnet, die Datei bleibt lokal) oder gründlich per Upload und Scan mit ClamAV. Ganz ohne API-Key.
-- **Lagebild:** Dashboard mit neuen Datenlecks und Sicherheitslücken der letzten 30 Tage, täglich per Airflow gesammelt.
+- **Lagebild:** Dashboard mit neuen Datenlecks und Sicherheitslücken der letzten 30 Tage, täglich per Airflow gesammelt. Mit Verteilung nach Schweregrad und Volltextsuche über alle Einträge (Filter nach Quelle, Schweregrad, Zeitraum).
+- **Übersicht:** Startseite mit Kennzahlen aus dem Lagebild, der zuletzt aktiv ausgenutzten Lücke und einem Verlauf der eigenen Prüfungen (nur lokal im Browser).
 
 ## Verwendete APIs
 
 - **XposedOrNot:** Überprüfung von E-Mail-Datenlecks
-- **Have I Been Pwned:** Liste aller Datenlecks (Lagebild)
+- **Have I Been Pwned:** Liste aller Datenlecks (Lagebild), Pwned Passwords per k-Anonymität (Passwort-Check)
+- **EFF Diceware-Wortliste:** 7.776 Wörter für Passphrasen, liegt im Repo (CC BY 3.0 US)
 - **Google Safe Browsing:** Erkennung gefährlicher URLs
 - **CISA KEV:** Aktiv ausgenutzte Sicherheitslücken (Lagebild)
 - **NIST NVD:** Neu veröffentlichte CVEs (Lagebild)
@@ -115,8 +117,8 @@ python -m pytest tests/
 - [test_url_checker.py](tests/test_url_checker.py): URL-Prüfung mit gemockter Google-API
 - [test_email_checker.py](tests/test_email_checker.py): E-Mail-Prüfung
 - [test_file_checker.py](tests/test_file_checker.py): Datei-Check mit gemocktem DNS/CIRCL und einem Fake-clamd, der das echte TCP-Protokoll spricht
-- [test_feeds_api.py](tests/test_feeds_api.py): Fehlerfälle der Lagebild-Endpunkte (Datenbank fehlt, ungültige Parameter)
-- [test_password_generator.py](tests/test_password_generator.py): Passwort-Generator
+- [test_feeds_api.py](tests/test_feeds_api.py): Fehlerfälle der Lagebild-Endpunkte (Datenbank fehlt, ungültige Parameter, Suche mit Platzhalterzeichen)
+- [test_password_generator.py](tests/test_password_generator.py): Passwort-Generator, Passphrasen und Leak-Check-Proxy (Padding wird herausgefiltert, nur 5-stellige Präfixe erlaubt)
 - [test_health.py](tests/test_health.py): Health-Endpunkt
 
 ## Entwickeln im Devcontainer

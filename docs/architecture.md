@@ -8,9 +8,9 @@ Wer nutzt den Security Hub, und mit welchen externen Systemen spricht er?
 
 ![C4 Systemkontext](c4/context.svg)
 
-- **Nutzer** prüfen Links und Dateien, erstellen Passwörter, prüfen E-Mail-Adressen und lesen das Lagebild.
+- **Nutzer** prüfen Links, Dateien und Passwörter, erstellen Passwörter, prüfen E-Mail-Adressen und lesen das Lagebild.
 - **Betreiber / Entwickler** überwachen die tägliche Datensammlung in Airflow.
-- **Google Safe Browsing**, **XposedOrNot**, **Team Cymru** (per DNS) und **CIRCL hashlookup** werden live bei jeder Prüfung abgefragt.
+- **Google Safe Browsing**, **XposedOrNot**, **Team Cymru** (per DNS), **CIRCL hashlookup** und **Pwned Passwords** (Have I Been Pwned) werden live bei jeder Prüfung abgefragt.
 - **Have I Been Pwned**, **CISA KEV** und **NIST NVD** werden einmal täglich abgerufen. Die Daten der letzten 30 Tage werden gespeichert.
 
 ## Level 2: Container
@@ -33,7 +33,15 @@ Aus welchen lauffähigen Teilen besteht der Security Hub?
 1. Airflow startet täglich den DAG `security_feeds`.
 2. Für jede Quelle in `pipeline/sources/` läuft ein eigener Task: Daten abrufen, in ein einheitliches Format (`SecurityEvent`) umwandeln, per Upsert in `security_events` speichern.
 3. Der Task `cleanup` löscht Einträge, die älter als 30 Tage sind.
-4. Das Backend liest die Daten über `/api/feeds/summary`, das Frontend zeigt sie im Tab „Lagebild“.
+4. Das Backend liest die Daten über `/api/feeds/summary`, das Frontend zeigt sie im Tab „Lagebild“ und als Kennzahlen in der „Übersicht“.
+5. Die Suche im Lagebild nutzt `/api/feeds/events` (Parameter `q`, `source`, `severity`, `days`, `limit`, `offset`, Antwort mit `total` für das Nachladen).
+
+### Datenfluss Passwort-Check (k-Anonymität)
+
+1. Die Stärke-Analyse läuft komplett im Browser, ohne Netzwerkzugriff.
+2. Für den Leak-Check berechnet der Browser den SHA-1-Hash und schickt nur die ersten 5 Zeichen an `/api/analyze/password/range/{prefix}`.
+3. Das Backend fragt `api.pwnedpasswords.com/range/{prefix}` mit `Add-Padding: true` ab, filtert die Padding-Einträge heraus und gibt alle passenden Hash-Enden (meist 800 bis 2.000) zurück.
+4. Der Browser vergleicht selbst. Weder das Backend noch Have I Been Pwned erfahren das Passwort oder seinen vollständigen Hash.
 
 ### Datenfluss Datei-Check
 

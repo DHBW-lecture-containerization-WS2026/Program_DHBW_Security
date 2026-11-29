@@ -18,14 +18,14 @@ System_Ext(hibp, "Have I Been Pwned", "Katalog öffentlich bekannter Datenlecks.
 System_Ext(kev, "CISA KEV", "Katalog aktiv ausgenutzter Sicherheitslücken.")
 System_Ext(nvd, "NIST NVD", "Datenbank aller veröffentlichten CVEs.")
 
-Rel(user, hub, "Prüft Links und Dateien, erstellt Passwörter, prüft E-Mails, liest das Lagebild", "HTTPS")
+Rel(user, hub, "Prüft Links, Dateien und Passwörter, erstellt Passwörter, prüft E-Mails, liest das Lagebild", "HTTPS")
 Rel(operator, hub, "Überwacht und startet Datenabrufe", "HTTPS")
 
 Rel(hub, gsb, "Prüft URLs", "HTTPS/JSON")
 Rel(hub, xon, "Prüft E-Mail-Adressen (mit Zustimmung)", "HTTPS/JSON")
 Rel(hub, cymru, "Prüft Datei-Hashes", "DNS")
 Rel(hub, circl, "Prüft Datei-Hashes", "HTTPS/JSON")
-Rel(hub, hibp, "Ruft täglich neue Datenlecks ab", "HTTPS/JSON")
+Rel(hub, hibp, "Ruft täglich neue Datenlecks ab, prüft Passwort-Hashpräfixe", "HTTPS/JSON")
 Rel(hub, kev, "Ruft täglich neue ausgenutzte Lücken ab", "HTTPS/JSON")
 Rel(hub, nvd, "Ruft täglich neue CVEs ab", "HTTPS/JSON")
 

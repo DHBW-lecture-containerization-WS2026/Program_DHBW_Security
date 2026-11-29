@@ -476,6 +476,707 @@
             margin-top: 14px;
         }
 
+        /* ---------- Allgemein ---------- */
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        input[type="search"],
+        input[type="password"],
+        select {
+            min-width: 0;
+            padding: 12px 14px;
+            border: 1.5px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--ink);
+            font: inherit;
+        }
+
+        input[type="password"],
+        input[type="search"] {
+            flex: 1;
+        }
+
+        select:focus-visible,
+        input[type="search"]:focus-visible,
+        input[type="password"]:focus-visible {
+            outline: 3px solid color-mix(in srgb, var(--action) 45%, transparent);
+            outline-offset: 2px;
+            border-color: var(--action);
+        }
+
+        .section-title {
+            margin: 0 0 12px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 1.15rem;
+        }
+
+        .link-button {
+            padding: 0;
+            border: none;
+            background: none;
+            color: var(--action);
+            font: inherit;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .link-button:hover {
+            text-decoration: underline;
+        }
+
+        /* ---------- Übersicht ---------- */
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .kpi {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-height: 132px;
+            padding: 16px 16px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface);
+            color: var(--ink);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+            overflow: hidden;
+            transition: border-color 120ms, transform 120ms;
+        }
+
+        .kpi:hover {
+            border-color: var(--action);
+            transform: translateY(-1px);
+        }
+
+        .kpi::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: var(--kpi-tone, #257de0);
+        }
+
+        .kpi.danger  { --kpi-tone: var(--danger); }
+        .kpi.warning { --kpi-tone: var(--warning); }
+
+        .kpi-label {
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .kpi-value {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 2rem;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kpi-sub {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .kpi .spark {
+            width: 100%;
+            height: 28px;
+            margin-top: auto;
+            padding-top: 6px;
+        }
+
+        .spark polyline {
+            fill: none;
+            stroke: var(--kpi-tone, #257de0);
+            stroke-width: 1.6;
+            stroke-linejoin: round;
+            vector-effect: non-scaling-stroke;
+        }
+
+        .kpi.skeleton {
+            cursor: default;
+            background: linear-gradient(90deg, #f1f4f1 25%, #e6ebe7 50%, #f1f4f1 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.2s infinite linear;
+        }
+
+        .kpi.skeleton::before {
+            display: none;
+        }
+
+        @keyframes shimmer {
+            to { background-position: -200% 0; }
+        }
+
+        .kpi-note {
+            margin: 8px 0 32px;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .tool-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #f7f9f7;
+            color: var(--ink);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 120ms, background 120ms;
+        }
+
+        .tool-card:hover {
+            border-color: var(--action);
+            background: #f4faf9;
+        }
+
+        .tool-card svg {
+            flex: none;
+            width: 22px;
+            height: 22px;
+            margin-top: 2px;
+            color: var(--action);
+        }
+
+        .tool-card strong {
+            display: block;
+        }
+
+        .tool-card span span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.875rem;
+        }
+
+        .home-columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .spotlight {
+            padding: 18px 20px;
+            border-radius: 12px;
+            background: var(--warning-bg);
+        }
+
+        .eyebrow {
+            margin: 0 0 6px;
+            color: var(--warning);
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .spotlight-title {
+            color: var(--ink);
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.1rem;
+            line-height: 1.3;
+            text-decoration: none;
+        }
+
+        .spotlight-title:hover {
+            text-decoration: underline;
+        }
+
+        .spotlight-text {
+            margin: 8px 0 0;
+            font-size: 0.9rem;
+        }
+
+        .spotlight-meta {
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .history-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .history-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 8px 4px;
+            border: none;
+            border-top: 1px dashed var(--line);
+            background: none;
+            color: var(--ink);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .history-item:hover .history-label {
+            text-decoration: underline;
+        }
+
+        .history-item svg {
+            flex: none;
+            width: 18px;
+            height: 18px;
+            color: var(--muted);
+        }
+
+        .history-main {
+            flex: 1 1 40%;
+            min-width: 0;
+        }
+
+        /* Lange Ergebnisse umbrechen statt das Label zu verdrängen */
+        .history-item .badge {
+            flex: 0 1 auto;
+            max-width: 55%;
+            white-space: normal;
+        }
+
+        .history-label {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.92rem;
+        }
+
+        .history-time {
+            display: block;
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+        .history-empty {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        /* ---------- Passwörter ---------- */
+
+        .segmented {
+            display: inline-flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            padding: 4px;
+            border-radius: 10px;
+            background: #e9eeea;
+        }
+
+        .segmented button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .segmented button[aria-pressed="true"] {
+            background: var(--surface);
+            color: var(--ink);
+            box-shadow: 0 1px 2px rgba(20, 33, 61, 0.15);
+        }
+
+        .kind-choice {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            max-width: 620px;
+            margin: 0 0 22px;
+            padding: 0;
+            border: none;
+        }
+
+        .kind-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .kind-option:has(input:checked) {
+            border-color: var(--action);
+            background: #f4faf9;
+        }
+
+        .kind-option input {
+            flex: none;
+            margin: 3px 0 0;
+            accent-color: var(--action);
+        }
+
+        .kind-option strong {
+            display: block;
+            color: var(--ink);
+            font-size: 0.98rem;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px 20px;
+            max-width: 620px;
+            margin: 18px 0 20px;
+        }
+
+        .check-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .check-option.wide {
+            grid-column: 1 / -1;
+        }
+
+        .check-option input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            accent-color: var(--action);
+        }
+
+        .check-option select {
+            flex: 1;
+            padding: 8px 10px;
+        }
+
+        #pw-phrase-options .hint {
+            margin: -8px 0 20px;
+            max-width: 620px;
+        }
+
+        .meter {
+            margin-top: 14px;
+            max-width: 620px;
+        }
+
+        .meter-bar {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+        }
+
+        .meter-bar span {
+            height: 8px;
+            border-radius: 4px;
+            background: var(--line);
+            transition: background 160ms;
+        }
+
+        .meter.score-0 .on { background: var(--danger); }
+        .meter.score-1 .on { background: #d9662b; }
+        .meter.score-2 .on { background: #d9a21b; }
+        .meter.score-3 .on { background: #4f9e5f; }
+        .meter.score-4 .on { background: var(--ok); }
+
+        .meter-text {
+            margin: 8px 0 0;
+            font-size: 0.92rem;
+        }
+
+        .meter-caption {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .check-meter:empty,
+        .checklist:empty {
+            display: none;
+        }
+
+        .checklist {
+            max-width: 620px;
+            margin: 16px 0 22px;
+            padding: 0;
+            list-style: none;
+            font-size: 0.92rem;
+        }
+
+        .checklist li {
+            position: relative;
+            padding: 3px 0 3px 26px;
+        }
+
+        .checklist li::before {
+            position: absolute;
+            left: 0;
+            top: 3px;
+            width: 18px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .checklist .pass::before { content: "✓"; color: var(--ok); }
+        .checklist .fail { color: var(--muted); }
+        .checklist .fail::before { content: "✗"; color: var(--muted); }
+        .checklist .warn { color: var(--warning); }
+        .checklist .warn::before { content: "!"; color: var(--warning); }
+
+        #pw-check .hint {
+            max-width: 620px;
+        }
+
+        #check-pwned {
+            margin-top: 20px;
+        }
+
+        /* ---------- Lagebild: Schweregrade und Suche ---------- */
+
+        .severity-bar {
+            margin-top: 14px;
+        }
+
+        .severity-track {
+            display: flex;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            background: var(--line);
+        }
+
+        .severity-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 16px;
+            margin: 8px 0 0;
+            padding: 0;
+            list-style: none;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .severity-legend li::before {
+            content: "";
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            margin-right: 6px;
+            border-radius: 2px;
+            background: var(--sev);
+        }
+
+        .severity-legend strong {
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sev-critical { --sev: var(--danger); }
+        .sev-high     { --sev: #d9662b; }
+        .sev-medium   { --sev: #d9a21b; }
+        .sev-low      { --sev: var(--ok); }
+        .sev-unknown  { --sev: #a7b0bd; }
+
+        .severity-track span {
+            background: var(--sev);
+        }
+
+        .explorer {
+            padding-top: 28px;
+            border-top: 1px solid var(--line);
+        }
+
+        .explorer h3 {
+            margin: 0 0 14px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 1.3rem;
+        }
+
+        .explorer-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .explorer-controls input {
+            flex: 1 1 260px;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .chips button {
+            padding: 5px 12px;
+            border: 1.5px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .chips button:hover {
+            border-color: #b4bdb6;
+        }
+
+        .chips button[aria-pressed="true"] {
+            border-color: var(--action);
+            background: var(--action);
+            color: #ffffff;
+        }
+
+        .explorer-count {
+            margin: 14px 0 4px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .explorer-list {
+            margin: 0 0 16px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .explorer-list li {
+            border-top: 1px dashed var(--line);
+        }
+
+        .explorer-list summary {
+            display: grid;
+            grid-template-columns: 60px 1fr auto;
+            gap: 14px;
+            align-items: baseline;
+            padding: 10px 0;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .explorer-list summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .explorer-list summary:hover .event-title {
+            text-decoration: underline;
+        }
+
+        .explorer-list time {
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .event-main {
+            min-width: 0;
+        }
+
+        .event-title {
+            display: block;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .event-main .event-desc {
+            display: block;
+            color: var(--muted);
+            font-size: 0.85rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        details[open] .event-main .event-desc {
+            display: none;
+        }
+
+        .event-source {
+            display: block;
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+        .event-body {
+            margin: 0 0 14px 74px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: #f7f9f7;
+            font-size: 0.92rem;
+        }
+
+        .event-body p {
+            margin: 0 0 10px;
+        }
+
+        .event-body dl {
+            display: grid;
+            grid-template-columns: max-content 1fr;
+            gap: 4px 16px;
+            margin: 0 0 10px;
+        }
+
+        .event-body dt {
+            color: var(--muted);
+        }
+
+        .event-body dd {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .event-link {
+            color: var(--action);
+            font-weight: 600;
+        }
+
         /* ---------- Passwort-Ausgabe ---------- */
 
         .password-output {
@@ -798,6 +1499,30 @@
                 grid-template-columns: 1fr auto;
             }
 
+            .kpis {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .kpi {
+                min-height: 116px;
+            }
+
+            .kpi-value {
+                font-size: 1.6rem;
+            }
+
+            .explorer-list summary {
+                grid-template-columns: 1fr auto;
+            }
+
+            .explorer-list time {
+                grid-column: 1 / -1;
+            }
+
+            .event-body {
+                margin-left: 0;
+            }
+
             .latest li > div {
                 grid-column: 1 / -1;
                 grid-row: 2;
@@ -805,7 +1530,8 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .stamp {
+            .stamp,
+            .kpi.skeleton {
                 animation: none;
             }
         }
@@ -824,15 +1550,26 @@
         </svg>
         <div>
             <h1>Security Hub</h1>
-            <p>Prüfe Links, Dateien und E-Mail-Adressen, bevor du ihnen vertraust.</p>
+            <p>Prüfe Links, Dateien, Passwörter und E-Mail-Adressen, bevor du ihnen vertraust.</p>
         </div>
     </header>
 
     <main class="bench">
 
         <div class="tabs" role="tablist" aria-label="Werkzeuge" aria-orientation="vertical">
-            <button class="tab" role="tab" id="tab-url" aria-controls="panel-url"
+            <button class="tab" role="tab" id="tab-home" aria-controls="panel-home"
                     aria-selected="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+                    <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+                    <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+                    <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+                </svg>
+                Übersicht
+            </button>
+            <button class="tab" role="tab" id="tab-url" aria-controls="panel-url"
+                    aria-selected="false" tabindex="-1">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                      stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/>
@@ -856,7 +1593,7 @@
                     <circle cx="8" cy="15" r="4"/>
                     <path d="M11 12 L20 3 M16 7 L19 10 M18 5 L21 8"/>
                 </svg>
-                Passwort erstellen
+                Passwörter
             </button>
             <button class="tab" role="tab" id="tab-email" aria-controls="panel-email"
                     aria-selected="false" tabindex="-1">
@@ -878,7 +1615,47 @@
         </div>
 
         <!-- LINK PRÜFEN -->
-        <section class="panel" role="tabpanel" id="panel-url" aria-labelledby="tab-url">
+        <section class="panel" role="tabpanel" id="panel-home" aria-labelledby="tab-home">
+            <h2>Willkommen im Security Hub</h2>
+            <p class="lead">
+                Werkzeuge für deine digitale Sicherheit und ein tägliches Lagebild
+                aus öffentlichen Quellen. Alles ohne Anmeldung.
+            </p>
+
+            <div class="kpis" id="home-kpis" aria-live="polite">
+                <div class="kpi skeleton"></div>
+                <div class="kpi skeleton"></div>
+                <div class="kpi skeleton"></div>
+                <div class="kpi skeleton"></div>
+            </div>
+            <p class="kpi-note" id="home-kpi-note"></p>
+
+            <h3 class="section-title">Werkzeuge</h3>
+            <div class="tool-grid" id="tool-grid"></div>
+
+            <div class="home-columns">
+                <section class="spotlight" id="home-spotlight" hidden></section>
+
+                <section class="history">
+                    <div class="history-head">
+                        <h3 class="section-title">Zuletzt geprüft</h3>
+                        <button class="link-button" id="history-clear" type="button" hidden>
+                            Verlauf löschen
+                        </button>
+                    </div>
+                    <ul class="history-list" id="history-list"></ul>
+                    <p class="history-empty" id="history-empty">
+                        Noch nichts geprüft. Deine letzten Prüfungen erscheinen hier.
+                    </p>
+                    <p class="hint">
+                        Nur in diesem Browser gespeichert. Passwörter werden nie gespeichert.
+                    </p>
+                </section>
+            </div>
+        </section>
+
+        <!-- LINK PRÜFEN -->
+        <section class="panel" role="tabpanel" id="panel-url" aria-labelledby="tab-url" hidden>
             <h2>Ist dieser Link sicher?</h2>
             <p class="lead">
                 Wir gleichen den Link mit der Google-Safe-Browsing-Liste bekannter
@@ -987,32 +1764,114 @@
             <div id="file-result" class="result" role="status" aria-live="polite"></div>
         </section>
 
-        <!-- PASSWORT ERSTELLEN -->
+        <!-- PASSWÖRTER -->
         <section class="panel" role="tabpanel" id="panel-password"
                  aria-labelledby="tab-password" hidden>
-            <h2>Ein neues, starkes Passwort</h2>
+            <h2>Passwörter</h2>
             <p class="lead">
-                Zufällig erzeugt aus Klein- und Großbuchstaben, Ziffern und
-                Sonderzeichen. Das Passwort wird nirgends gespeichert.
+                Erstelle sichere Passwörter oder prüfe, wie stark ein bestehendes ist
+                und ob es schon in einem Datenleck aufgetaucht ist.
             </p>
 
-            <form id="password-form">
-                <label class="field-label" for="password-length">Länge</label>
-                <div class="length-control">
-                    <input id="password-range" type="range" min="12" max="64"
-                           value="20" aria-label="Länge als Schieberegler">
-                    <input id="password-length" type="number" min="12" max="64"
-                           value="20" required>
+            <div class="segmented" role="group" aria-label="Ansicht">
+                <button type="button" data-pw-view="create" aria-pressed="true">Erstellen</button>
+                <button type="button" data-pw-view="check" aria-pressed="false">Prüfen</button>
+            </div>
+
+            <!-- Erstellen -->
+            <div id="pw-create">
+                <form id="password-form">
+                    <fieldset class="kind-choice">
+                        <legend class="field-label">Art</legend>
+                        <label class="kind-option">
+                            <input type="radio" name="pw-kind" value="random" checked>
+                            <span><strong>Zufällige Zeichen</strong>Maximal sicher, für den Passwortmanager</span>
+                        </label>
+                        <label class="kind-option">
+                            <input type="radio" name="pw-kind" value="phrase">
+                            <span><strong>Passphrase</strong>Mehrere Wörter, leicht zu merken</span>
+                        </label>
+                    </fieldset>
+
+                    <div id="pw-random-options">
+                        <label class="field-label" for="password-length">Länge</label>
+                        <div class="length-control">
+                            <input id="password-range" type="range" min="12" max="64"
+                                   value="20" aria-label="Länge als Schieberegler">
+                            <input id="password-length" type="number" min="12" max="64"
+                                   value="20" required>
+                        </div>
+
+                        <div class="option-grid">
+                            <label class="check-option"><input type="checkbox" id="pw-lower" checked> Kleinbuchstaben (a–z)</label>
+                            <label class="check-option"><input type="checkbox" id="pw-upper" checked> Großbuchstaben (A–Z)</label>
+                            <label class="check-option"><input type="checkbox" id="pw-digits" checked> Ziffern (0–9)</label>
+                            <label class="check-option"><input type="checkbox" id="pw-symbols" checked> Sonderzeichen (!@#$%&amp;*?-_)</label>
+                            <label class="check-option wide"><input type="checkbox" id="pw-ambiguous"> Verwechselbare Zeichen vermeiden (0, O, 1, l, I)</label>
+                        </div>
+                    </div>
+
+                    <div id="pw-phrase-options" hidden>
+                        <label class="field-label" for="phrase-words">Anzahl Wörter</label>
+                        <div class="length-control">
+                            <input id="phrase-range" type="range" min="4" max="10"
+                                   value="5" aria-label="Anzahl Wörter als Schieberegler">
+                            <input id="phrase-words" type="number" min="4" max="10"
+                                   value="5" required>
+                        </div>
+
+                        <div class="option-grid">
+                            <label class="check-option">
+                                Trennzeichen
+                                <select id="phrase-separator">
+                                    <option value="-">Bindestrich (-)</option>
+                                    <option value=".">Punkt (.)</option>
+                                    <option value="_">Unterstrich (_)</option>
+                                    <option value="+">Plus (+)</option>
+                                    <option value=" ">Leerzeichen</option>
+                                </select>
+                            </label>
+                            <label class="check-option"><input type="checkbox" id="phrase-capitalize" checked> Wörter großschreiben</label>
+                            <label class="check-option"><input type="checkbox" id="phrase-number" checked> Eine Ziffer einfügen</label>
+                        </div>
+                        <p class="hint">
+                            Wörter aus der Diceware-Liste der EFF (7.776 englische Wörter).
+                            Fünf Wörter sind ungefähr so sicher wie 12 zufällige Zeichen.
+                        </p>
+                    </div>
+
+                    <button id="password-button" class="primary" type="submit">
+                        Passwort erstellen
+                    </button>
+                </form>
+
+                <div id="password-result" class="result" role="status" aria-live="polite"></div>
+            </div>
+
+            <!-- Prüfen -->
+            <div id="pw-check" hidden>
+                <label class="field-label" for="check-input">Passwort</label>
+                <div class="input-row">
+                    <input id="check-input" type="password" autocomplete="off"
+                           spellcheck="false" placeholder="Passwort eingeben">
+                    <button id="check-toggle" class="secondary" type="button"
+                            aria-pressed="false">Anzeigen</button>
                 </div>
-                <p class="hint">Zwischen 12 und 64 Zeichen. Mehr ist sicherer.</p>
+                <p class="hint">
+                    Die Bewertung läuft komplett in deinem Browser. Beim Leak-Check
+                    verlassen nur die ersten 5 Zeichen des SHA-1-Hashes deinen Rechner
+                    (k-Anonymität), nie das Passwort selbst.
+                </p>
 
-                <button id="password-button" class="primary" type="submit"
-                        style="margin-top: 20px;">
-                    Passwort erstellen
+                <div id="check-meter" class="check-meter" aria-live="polite"></div>
+                <ul id="check-list" class="checklist"></ul>
+
+                <button id="check-pwned" class="primary" type="button" disabled>
+                    In Datenlecks suchen
                 </button>
-            </form>
 
-            <div id="password-result" class="result" role="status" aria-live="polite"></div>
+                <div id="check-result" class="result" role="status" aria-live="polite"></div>
+            </div>
         </section>
 
         <!-- E-MAIL PRÜFEN -->
@@ -1068,6 +1927,38 @@
             </div>
 
             <div id="feeds-content"></div>
+
+            <section class="explorer" id="explorer" hidden>
+                <h3>Alle Einträge durchsuchen</h3>
+                <form id="explorer-form" class="explorer-controls" role="search">
+                    <label class="visually-hidden" for="explorer-q">Suchbegriff</label>
+                    <input id="explorer-q" type="search" autocomplete="off"
+                           placeholder="z. B. Microsoft, Ransomware, CVE-2026-…">
+                    <label class="visually-hidden" for="explorer-source">Quelle</label>
+                    <select id="explorer-source">
+                        <option value="">Alle Quellen</option>
+                    </select>
+                    <label class="visually-hidden" for="explorer-days">Zeitraum</label>
+                    <select id="explorer-days">
+                        <option value="30">Letzte 30 Tage</option>
+                        <option value="7">Letzte 7 Tage</option>
+                        <option value="1">Letzte 24 Stunden</option>
+                    </select>
+                </form>
+                <div class="chips" id="explorer-chips" role="group" aria-label="Schweregrad">
+                    <button type="button" data-severity="" aria-pressed="true">Alle</button>
+                    <button type="button" data-severity="critical" aria-pressed="false">Kritisch</button>
+                    <button type="button" data-severity="high" aria-pressed="false">Hoch</button>
+                    <button type="button" data-severity="medium" aria-pressed="false">Mittel</button>
+                    <button type="button" data-severity="low" aria-pressed="false">Niedrig</button>
+                    <button type="button" data-severity="unknown" aria-pressed="false">Ohne Bewertung</button>
+                </div>
+                <p class="explorer-count" id="explorer-count" role="status" aria-live="polite"></p>
+                <ul class="explorer-list" id="explorer-list"></ul>
+                <button class="secondary" id="explorer-more" type="button" hidden>
+                    Mehr laden
+                </button>
+            </section>
         </section>
 
     </main>
@@ -1078,6 +1969,7 @@
         <a href="https://xposedornot.com" rel="noopener">XposedOrNot</a>,
         <a href="https://team-cymru.com/mhr" rel="noopener">Team Cymru</a>,
         <a href="https://hashlookup.circl.lu" rel="noopener">CIRCL</a>,
+        <a href="https://www.eff.org/dice" rel="noopener">EFF</a>,
         <a href="https://www.clamav.net" rel="noopener">ClamAV</a>,
         <a href="https://haveibeenpwned.com" rel="noopener">Have I Been Pwned</a>,
         <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA</a>
@@ -1109,6 +2001,11 @@
         // Lagebild erst laden, wenn der Tab das erste Mal geöffnet wird
         if (tab.id === "tab-feeds" && !feedsLoaded) {
             loadFeeds();
+        }
+
+        // Zeitangaben im Verlauf aktualisieren
+        if (tab.id === "tab-home") {
+            renderHistory();
         }
 
         // Status des Virenscanners erst beim Öffnen von "Datei prüfen" abfragen
@@ -1345,6 +2242,8 @@
             } else {
                 throw new Error("Der Server hat ein unbekanntes Ergebnis geliefert.");
             }
+
+            rememberResult("url", url, urlResult);
 
         } catch (error) {
             renderVerdict(urlResult, "error", "Nicht geprüft", error.message, [], "");
@@ -1637,6 +2536,7 @@
             }
 
             renderFileResult(data, file);
+            rememberResult("file", file.name, fileResult);
 
         } catch (error) {
             renderVerdict(fileResult, "error", "Nicht geprüft", error.message, [], "");
@@ -1653,12 +2553,108 @@
         try {
             const sha256 = document.getElementById("hash-input").value.trim();
             renderFileResult(await postHash(sha256), null);
+            rememberResult("file", "SHA-256 " + sha256.slice(0, 12) + "…", fileResult);
         } catch (error) {
             renderVerdict(fileResult, "error", "Nicht geprüft", error.message, [], "");
         } finally {
             hashButton.disabled = false;
         }
     });
+
+
+    // ----------------------------------
+    // PASSWÖRTER: STÄRKE-ANZEIGE (für Erstellen und Prüfen)
+    // ----------------------------------
+
+    const STRENGTH_LEVELS = [
+        { max: 28, label: "Sehr schwach" },
+        { max: 40, label: "Schwach" },
+        { max: 60, label: "Mittel" },
+        { max: 80, label: "Stark" },
+        { max: Infinity, label: "Sehr stark" }
+    ];
+
+    // Annahme: Offline-Angriff mit Grafikkarten, 10 Milliarden Versuche pro Sekunde
+    const GUESSES_PER_SECOND = 1e10;
+
+    function strengthScore(bits) {
+        return STRENGTH_LEVELS.findIndex((level) => bits < level.max);
+    }
+
+    function crackTime(bits) {
+        // Im Schnitt ist das Passwort nach der Hälfte aller Versuche gefunden
+        const seconds = Math.pow(2, bits - 1) / GUESSES_PER_SECOND;
+        if (seconds < 1) return "sofort";
+
+        const units = [
+            [60, 1, "Sekunde", "Sekunden"],
+            [3600, 60, "Minute", "Minuten"],
+            [86400, 3600, "Stunde", "Stunden"],
+            [31557600, 86400, "Tag", "Tage"],
+            [31557600 * 10000, 31557600, "Jahr", "Jahre"]
+        ];
+        for (const [limit, size, one, many] of units) {
+            if (seconds < limit) {
+                const value = Math.round(seconds / size);
+                return "etwa " + numberFormat.format(value) + " " + (value === 1 ? one : many);
+            }
+        }
+
+        const years = seconds / 31557600;
+        if (years < 1e6) return "Hunderttausende Jahre";
+        if (years < 1e9) return "Millionen Jahre";
+        if (years < 1.4e10) return "Milliarden Jahre";
+        return "länger, als das Universum alt ist";
+    }
+
+    function renderMeter(target, bits, caption) {
+        target.replaceChildren();
+        const score = strengthScore(bits);
+
+        const meter = el("div", "meter score-" + score);
+        const bar = el("div", "meter-bar");
+        bar.setAttribute("role", "meter");
+        bar.setAttribute("aria-label", "Passwortstärke");
+        bar.setAttribute("aria-valuemin", "0");
+        bar.setAttribute("aria-valuemax", "4");
+        bar.setAttribute("aria-valuenow", String(score));
+        bar.setAttribute("aria-valuetext", STRENGTH_LEVELS[score].label);
+        for (let i = 0; i < 5; i++) {
+            bar.appendChild(el("span", i <= score ? "on" : null));
+        }
+        meter.appendChild(bar);
+
+        const line = el("p", "meter-text");
+        line.appendChild(el("strong", null, STRENGTH_LEVELS[score].label));
+        line.appendChild(document.createTextNode(
+            " · " + numberFormat.format(Math.round(bits)) + " Bit · Knackzeit: " + crackTime(bits)
+        ));
+        meter.appendChild(line);
+
+        if (caption) {
+            meter.appendChild(el("p", "meter-caption", caption));
+        }
+        target.appendChild(meter);
+    }
+
+
+    // ----------------------------------
+    // PASSWÖRTER: ANSICHT WECHSELN
+    // ----------------------------------
+
+    const pwViewButtons = Array.from(document.querySelectorAll("[data-pw-view]"));
+
+    function selectPwView(view) {
+        for (const button of pwViewButtons) {
+            const active = button.dataset.pwView === view;
+            button.setAttribute("aria-pressed", String(active));
+            document.getElementById("pw-" + button.dataset.pwView).hidden = !active;
+        }
+    }
+
+    for (const button of pwViewButtons) {
+        button.addEventListener("click", () => selectPwView(button.dataset.pwView));
+    }
 
 
     // ----------------------------------
@@ -1670,16 +2666,33 @@
     const passwordButton = document.getElementById("password-button");
     const passwordLength = document.getElementById("password-length");
     const passwordRange = document.getElementById("password-range");
+    const phraseWords = document.getElementById("phrase-words");
+    const phraseRange = document.getElementById("phrase-range");
+    const randomOptions = document.getElementById("pw-random-options");
+    const phraseOptions = document.getElementById("pw-phrase-options");
 
     // Schieberegler und Zahlenfeld synchron halten
-    passwordRange.addEventListener("input", () => {
-        passwordLength.value = passwordRange.value;
-    });
-    passwordLength.addEventListener("input", () => {
-        passwordRange.value = passwordLength.value;
+    function linkInputs(a, b) {
+        a.addEventListener("input", () => { b.value = a.value; });
+        b.addEventListener("input", () => { a.value = b.value; });
+    }
+    linkInputs(passwordRange, passwordLength);
+    linkInputs(phraseRange, phraseWords);
+
+    function passwordKind() {
+        return new FormData(passwordForm).get("pw-kind");
+    }
+
+    passwordForm.addEventListener("change", (event) => {
+        if (event.target.name === "pw-kind") {
+            const phrase = passwordKind() === "phrase";
+            randomOptions.hidden = phrase;
+            phraseOptions.hidden = !phrase;
+            passwordResult.replaceChildren();
+        }
     });
 
-    function renderPassword(password) {
+    function renderPassword(password, bits, caption) {
         passwordResult.replaceChildren();
 
         const box = document.createElement("div");
@@ -1707,6 +2720,10 @@
         box.appendChild(copyButton);
 
         passwordResult.appendChild(box);
+
+        const meterBox = el("div");
+        renderMeter(meterBox, bits, caption);
+        passwordResult.appendChild(meterBox);
     }
 
     passwordForm.addEventListener("submit", async (event) => {
@@ -1714,33 +2731,336 @@
         passwordButton.disabled = true;
         showLoading(passwordResult, "Passwort wird erstellt …");
 
-        try {
-            const length = Number(passwordLength.value);
+        const phrase = passwordKind() === "phrase";
+        const checked = (id) => document.getElementById(id).checked;
 
-            const response = await fetch("/api/generate/password", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ length })
-            });
+        const body = phrase
+            ? {
+                words: Number(phraseWords.value),
+                separator: document.getElementById("phrase-separator").value,
+                capitalize: checked("phrase-capitalize"),
+                add_number: checked("phrase-number")
+            }
+            : {
+                length: Number(passwordLength.value),
+                lowercase: checked("pw-lower"),
+                uppercase: checked("pw-upper"),
+                digits: checked("pw-digits"),
+                symbols: checked("pw-symbols"),
+                avoid_ambiguous: checked("pw-ambiguous")
+            };
+
+        try {
+            const response = await fetch(
+                phrase ? "/api/generate/passphrase" : "/api/generate/password",
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body)
+                }
+            );
 
             const data = await response.json().catch(() => null);
 
             if (!response.ok) {
-                throw new Error(
-                    response.status === 422
-                        ? "Wähle eine Länge zwischen 12 und 64 Zeichen."
-                        : "Das Passwort konnte nicht erstellt werden."
-                );
+                let message = "Das Passwort konnte nicht erstellt werden.";
+                if (response.status === 422) {
+                    if (phrase) {
+                        message = "Wähle zwischen 4 und 10 Wörtern.";
+                    } else if (!body.lowercase && !body.uppercase && !body.digits && !body.symbols) {
+                        message = "Wähle mindestens eine Zeichengruppe aus.";
+                    } else {
+                        message = "Wähle eine Länge zwischen 12 und 64 Zeichen.";
+                    }
+                }
+                throw new Error(message);
             }
 
-            renderPassword(data.password);
+            const caption = phrase
+                ? data.words + " zufällige Wörter aus " +
+                  numberFormat.format(data.wordlist_size) + " möglichen."
+                : data.length + " Zeichen, jedes aus " + data.alphabet_size + " möglichen.";
+
+            renderPassword(data.password, data.entropy_bits, caption);
 
         } catch (error) {
             renderVerdict(passwordResult, "error", "Nicht erstellt", error.message, [], "");
         } finally {
             passwordButton.disabled = false;
+        }
+    });
+
+
+    // ----------------------------------
+    // PASSWORT PRÜFEN (Bewertung läuft im Browser)
+    // ----------------------------------
+
+    const checkInput = document.getElementById("check-input");
+    const checkToggle = document.getElementById("check-toggle");
+    const checkMeter = document.getElementById("check-meter");
+    const checkList = document.getElementById("check-list");
+    const checkPwned = document.getElementById("check-pwned");
+    const checkResult = document.getElementById("check-result");
+
+    // Häufige Passwörter aus Leak-Statistiken (Auszug)
+    const COMMON_PASSWORDS = new Set([
+        "123456", "123456789", "12345678", "12345", "1234567", "1234567890",
+        "1234", "111111", "000000", "123123", "654321", "666666", "121212",
+        "password", "passwort", "password1", "passwort1", "qwerty", "qwertz",
+        "qwerty123", "qwertz123", "abc123", "1q2w3e4r", "1q2w3e", "asdfgh",
+        "asdfghjkl", "yxcvbnm", "iloveyou", "ichliebedich", "hallo", "hallo123",
+        "schatz", "admin", "welcome", "letmein", "monkey", "dragon", "sunshine",
+        "master", "football", "fussball", "baseball", "superman", "batman",
+        "trustno1", "starwars", "pokemon", "computer", "internet", "geheim",
+        "blabla", "test", "test123", "guest", "login", "sommer", "winter",
+        "bayern", "schalke", "borussia", "hamburg", "berlin", "lol123",
+        "michael", "thomas", "daniel", "andreas", "stefan", "nicole", "sabine"
+    ]);
+
+    // Bestandteile, die Angreifer gezielt kombinieren
+    const COMMON_WORDS = [
+        "passwort", "password", "qwert", "asdf", "admin", "hallo", "schatz",
+        "liebe", "love", "sommer", "winter", "geheim", "login", "welcome",
+        "bayern", "fussball", "football", "test"
+    ];
+
+    const KEYBOARD_ROWS = ["qwertzuiopü", "asdfghjklöä", "yxcvbnm", "qwertyuiop", "zxcvbnm", "1234567890"];
+
+    function isSequence(part) {
+        const codes = Array.from(part, (c) => c.charCodeAt(0));
+        const step = codes[1] - codes[0];
+        if ((step === 1 || step === -1) &&
+            codes.every((code, i) => i === 0 || code - codes[i - 1] === step)) {
+            return true;
+        }
+        const reversed = Array.from(part).reverse().join("");
+        return KEYBOARD_ROWS.some((row) => row.includes(part) || row.includes(reversed));
+    }
+
+    // Längste Folge wie "abcd", "4321" oder "qwert" (mindestens 3 Zeichen)
+    function longestSequence(text) {
+        let longest = "";
+        for (let i = 0; i + 3 <= text.length; i++) {
+            let end = i + 2;
+            while (end < text.length && isSequence(text.slice(i, end + 1))) {
+                end++;
+            }
+            if (end - i >= 3 && end - i > longest.length) {
+                longest = text.slice(i, end);
+            }
+        }
+        return longest;
+    }
+
+    function analyzePassword(password) {
+        const length = Array.from(password).length;
+        const has = {
+            lower: /[a-zäöüß]/.test(password),
+            upper: /[A-ZÄÖÜ]/.test(password),
+            digit: /\d/.test(password),
+            symbol: /[^A-Za-z0-9äöüßÄÖÜ]/.test(password)
+        };
+
+        const pool = (has.lower ? 26 : 0) + (has.upper ? 26 : 0) +
+            (has.digit ? 10 : 0) + (has.symbol ? 33 : 0);
+        const perChar = Math.log2(Math.max(pool, 2));
+        let bits = length * perChar;
+
+        const warnings = [];
+        const lower = password.toLowerCase();
+        const core = lower.replace(/[\d\W_]+$/, "");
+
+        if (COMMON_PASSWORDS.has(lower) || COMMON_PASSWORDS.has(core)) {
+            bits = Math.min(bits, 10);
+            warnings.push("Gehört zu den häufigsten Passwörtern und wird als Erstes ausprobiert.");
+        } else {
+            const word = COMMON_WORDS.find((w) => lower.includes(w));
+            if (word) {
+                bits -= word.length * perChar - 10;
+                warnings.push("Enthält ein bekanntes Wort („" + word + "“).");
+            }
+
+            const sequence = longestSequence(lower);
+            if (sequence) {
+                bits -= (sequence.length - 1) * perChar;
+                warnings.push("Enthält eine leicht zu erratende Folge („" + sequence + "“).");
+            }
+
+            const repeat = lower.match(/(.)\1{2,}/) || lower.match(/(.{2,}?)\1+/);
+            if (repeat) {
+                bits -= (repeat[0].length - repeat[1].length) * perChar;
+                warnings.push("Enthält Wiederholungen („" + repeat[0] + "“).");
+            }
+
+            if (/(19[5-9]\d|20[0-3]\d)/.test(password)) {
+                bits -= Math.max(0, 4 * perChar - 7);
+                warnings.push("Enthält eine Jahreszahl. Geburtsjahre werden gezielt ausprobiert.");
+            }
+
+            if (/^[a-zäöüß]{3,}\d{1,4}[^a-z0-9]?$/i.test(password)) {
+                bits -= 8;
+                warnings.push("Typisches Muster: erst ein Wort, dann Zahlen.");
+            }
+
+            // Passphrase aus echten Wörtern: pro Wort zählt die Auswahl aus
+            // einem Wortschatz (ca. 20.000 Wörter), nicht jeder Buchstabe einzeln
+            const chunks = password.split(/[^A-Za-zäöüßÄÖÜ]+/).filter(Boolean);
+            if (chunks.length >= 3 && chunks.every((chunk) => chunk.length >= 3)) {
+                const others = password.replace(/[A-Za-zäöüßÄÖÜ]/g, "").length;
+                bits = Math.min(bits, chunks.length * Math.log2(20000) + others * 3.3);
+            }
+        }
+
+        return {
+            bits: Math.max(0, bits),
+            warnings,
+            checks: [
+                [length >= 12, "Mindestens 12 Zeichen (aktuell " + length + ")"],
+                [has.lower && has.upper, "Groß- und Kleinbuchstaben"],
+                [has.digit, "Ziffern"],
+                [has.symbol, "Sonderzeichen"],
+                [warnings.length === 0, "Keine erkennbaren Muster"]
+            ]
+        };
+    }
+
+    function renderCheck() {
+        const password = checkInput.value;
+        checkResult.replaceChildren();
+
+        if (!password) {
+            checkMeter.replaceChildren();
+            checkList.replaceChildren();
+            checkPwned.disabled = true;
+            return;
+        }
+
+        checkPwned.disabled = false;
+        // Sehr lange Eingaben kürzen, damit die Analyse schnell bleibt
+        const analysis = analyzePassword(password.slice(0, 200));
+
+        renderMeter(checkMeter, analysis.bits,
+            "Schätzung anhand von Länge, Zeichenvielfalt und typischen Mustern.");
+
+        checkList.replaceChildren();
+        for (const [passed, text] of analysis.checks) {
+            checkList.appendChild(el("li", passed ? "pass" : "fail", text));
+        }
+        for (const warning of analysis.warnings) {
+            checkList.appendChild(el("li", "warn", warning));
+        }
+    }
+
+    checkInput.addEventListener("input", renderCheck);
+
+    checkToggle.addEventListener("click", () => {
+        const show = checkInput.type === "password";
+        checkInput.type = show ? "text" : "password";
+        checkToggle.textContent = show ? "Verbergen" : "Anzeigen";
+        checkToggle.setAttribute("aria-pressed", String(show));
+    });
+
+    // Ersatz für crypto.subtle (fehlt ohne https bzw. localhost)
+    function sha1Fallback(bytes) {
+        const length = bytes.length;
+        const padded = new Uint8Array(((length + 9 + 63) >> 6) << 6);
+        padded.set(bytes);
+        padded[length] = 0x80;
+        const view = new DataView(padded.buffer);
+        view.setUint32(padded.length - 8, Math.floor(length / 0x20000000));
+        view.setUint32(padded.length - 4, (length << 3) >>> 0);
+
+        const rotl = (x, n) => ((x << n) | (x >>> (32 - n))) >>> 0;
+        const H = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0];
+        const W = new Uint32Array(80);
+
+        for (let offset = 0; offset < padded.length; offset += 64) {
+            for (let i = 0; i < 16; i++) W[i] = view.getUint32(offset + i * 4);
+            for (let i = 16; i < 80; i++) {
+                W[i] = rotl(W[i - 3] ^ W[i - 8] ^ W[i - 14] ^ W[i - 16], 1);
+            }
+
+            let [a, b, c, d, e] = H;
+            for (let i = 0; i < 80; i++) {
+                let f, k;
+                if (i < 20) { f = (b & c) | (~b & d); k = 0x5A827999; }
+                else if (i < 40) { f = b ^ c ^ d; k = 0x6ED9EBA1; }
+                else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
+                else { f = b ^ c ^ d; k = 0xCA62C1D6; }
+                const t = (rotl(a, 5) + (f >>> 0) + e + k + W[i]) >>> 0;
+                e = d; d = c; c = rotl(b, 30); b = a; a = t;
+            }
+            [a, b, c, d, e].forEach((value, i) => {
+                H[i] = (H[i] + value) >>> 0;
+            });
+        }
+
+        return H.map((value) => value.toString(16).padStart(8, "0")).join("");
+    }
+
+    async function sha1Hex(text) {
+        const bytes = new TextEncoder().encode(text);
+        if (window.crypto && crypto.subtle) {
+            const digest = await crypto.subtle.digest("SHA-1", bytes);
+            return Array.from(new Uint8Array(digest))
+                .map((byte) => byte.toString(16).padStart(2, "0"))
+                .join("");
+        }
+        return sha1Fallback(bytes);
+    }
+
+    checkPwned.addEventListener("click", async () => {
+        const password = checkInput.value;
+        if (!password) return;
+
+        checkPwned.disabled = true;
+        showLoading(checkResult, "Wird in Datenlecks gesucht …");
+
+        try {
+            const hash = (await sha1Hex(password)).toUpperCase();
+            const prefix = hash.slice(0, 5);
+
+            const response = await fetch("/api/analyze/password/range/" + prefix);
+            const data = await response.json().catch(() => null);
+
+            if (!response.ok) {
+                throw new Error(
+                    data && typeof data.detail === "string"
+                        ? data.detail
+                        : "Die Suche ist gerade nicht möglich."
+                );
+            }
+
+            // Der Vergleich passiert hier im Browser
+            const match = data.suffixes.find(([suffix]) => suffix === hash.slice(5));
+            const meta = "Gesendet wurde nur „" + prefix + "“, die ersten 5 von 40 Zeichen " +
+                "des SHA-1-Hashes. Verglichen mit " + numberFormat.format(data.suffixes.length) +
+                " ähnlichen Hashes direkt in deinem Browser.";
+
+            if (match) {
+                renderVerdict(
+                    checkResult, "danger",
+                    numberFormat.format(match[1]) + "-mal in Datenlecks gefunden",
+                    "Dieses Passwort ist öffentlich bekannt und steht auf den Listen, " +
+                    "die Angreifer zuerst ausprobieren. Ändere es überall, wo du es benutzt.",
+                    [], meta
+                );
+            } else {
+                renderVerdict(
+                    checkResult, "ok", "In keinem bekannten Datenleck",
+                    "Das Passwort steht nicht in der Sammlung von Have I Been Pwned, " +
+                    "die Hunderte Millionen geleakter Passwörter enthält.",
+                    [], meta
+                );
+            }
+
+            // Im Verlauf steht nur das Ergebnis, nie das Passwort
+            rememberResult("password", "Passwort-Check", checkResult);
+
+        } catch (error) {
+            renderVerdict(checkResult, "error", "Nicht geprüft", error.message, [], "");
+        } finally {
+            checkPwned.disabled = false;
         }
     });
 
@@ -1807,6 +3127,8 @@
             } else {
                 throw new Error("Der Server hat ein unbekanntes Ergebnis geliefert.");
             }
+
+            rememberResult("email", maskEmail(email), emailResult);
 
         } catch (error) {
             renderVerdict(emailResult, "error", "Nicht geprüft", error.message, [], "");
@@ -2068,6 +3390,12 @@
             section.appendChild(el("p", "feed-facts", facts.join(" ")));
         }
 
+        // Verteilung der Schweregrade, nur wenn es überhaupt Bewertungen gibt
+        const rated = source.total - source.by_severity.unknown;
+        if (source.total > 0 && rated > 0) {
+            section.appendChild(renderSeverityBar(source.by_severity, source.total));
+        }
+
         if (source.daily.length > 0) {
             section.appendChild(renderChart(source.daily, source.label));
             section.appendChild(renderDailyTable(source.daily));
@@ -2089,26 +3417,18 @@
         return new Date(Math.max(...times));
     }
 
-    async function loadFeeds() {
+    async function loadFeeds(force) {
         feedsLoaded = true;
         feedsRefresh.disabled = true;
         feedsStatus.textContent = "Lagebild wird geladen …";
 
         try {
-            const response = await fetch("/api/feeds/summary?days=30&latest=5");
-            const data = await response.json().catch(() => null);
-
-            if (!response.ok) {
-                throw new Error(
-                    data && typeof data.detail === "string"
-                        ? data.detail
-                        : "Das Lagebild konnte nicht geladen werden."
-                );
-            }
+            const data = await getSummary(force === true);
 
             feedsContent.replaceChildren();
 
             if (data.sources.length === 0) {
+                explorer.hidden = true;
                 feedsStatus.textContent = "";
                 renderVerdict(feedsContent, "error", "Noch keine Daten",
                     data.message || "Es wurden noch keine Daten gesammelt.", [], "");
@@ -2119,12 +3439,20 @@
                 feedsContent.appendChild(renderFeed(source, data.days));
             }
 
+            setupExplorer(data.sources);
+
+            // Übersicht mit denselben Daten auffrischen
+            if (force === true) {
+                loadHome();
+            }
+
             const updated = lastUpdate(data.sources);
             feedsStatus.textContent = updated
                 ? "Zuletzt aktualisiert: " + dateTimeFormat.format(updated)
                 : "";
 
         } catch (error) {
+            explorer.hidden = true;
             feedsStatus.textContent = "";
             renderVerdict(feedsContent, "error", "Lagebild nicht verfügbar",
                 error.message, [], "");
@@ -2133,7 +3461,540 @@
         }
     }
 
-    feedsRefresh.addEventListener("click", loadFeeds);
+    feedsRefresh.addEventListener("click", () => loadFeeds(true));
+
+    // Übersicht und Lagebild teilen sich einen Abruf
+    let summaryPromise = null;
+
+    function getSummary(force) {
+        if (!summaryPromise || force) {
+            const request = fetch("/api/feeds/summary?days=30&latest=5")
+                .then(async (response) => {
+                    const data = await response.json().catch(() => null);
+                    if (!response.ok) {
+                        throw new Error(
+                            data && typeof data.detail === "string"
+                                ? data.detail
+                                : "Das Lagebild konnte nicht geladen werden."
+                        );
+                    }
+                    return data;
+                });
+            // Fehlgeschlagene Abrufe nicht zwischenspeichern
+            request.catch(() => {
+                if (summaryPromise === request) summaryPromise = null;
+            });
+            summaryPromise = request;
+        }
+        return summaryPromise;
+    }
+
+    const SEVERITY_ORDER = ["critical", "high", "medium", "low", "unknown"];
+    const fullDateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" });
+
+    function renderSeverityBar(counts, total) {
+        const wrap = el("div", "severity-bar");
+        const track = el("div", "severity-track");
+        const legend = el("ul", "severity-legend");
+
+        track.setAttribute("role", "img");
+        track.setAttribute("aria-label", "Verteilung nach Schweregrad: " + SEVERITY_ORDER
+            .filter((key) => counts[key])
+            .map((key) => SEVERITY_LABELS[key] + " " + counts[key])
+            .join(", "));
+
+        for (const key of SEVERITY_ORDER) {
+            if (!counts[key]) continue;
+
+            const part = el("span", "sev-" + key);
+            part.style.width = (counts[key] / total) * 100 + "%";
+            part.title = numberFormat.format(counts[key]) + " " + SEVERITY_LABELS[key];
+            track.appendChild(part);
+
+            const item = el("li", "sev-" + key);
+            item.appendChild(el("strong", null, numberFormat.format(counts[key])));
+            item.appendChild(document.createTextNode(" " + SEVERITY_LABELS[key]));
+            legend.appendChild(item);
+        }
+
+        wrap.append(track, legend);
+        return wrap;
+    }
+
+
+    // ----------------------------------
+    // LAGEBILD: ALLE EINTRÄGE DURCHSUCHEN
+    // ----------------------------------
+
+    const explorer = document.getElementById("explorer");
+    const explorerForm = document.getElementById("explorer-form");
+    const explorerQuery = document.getElementById("explorer-q");
+    const explorerSource = document.getElementById("explorer-source");
+    const explorerDays = document.getElementById("explorer-days");
+    const explorerChips = Array.from(document.querySelectorAll("#explorer-chips button"));
+    const explorerCount = document.getElementById("explorer-count");
+    const explorerList = document.getElementById("explorer-list");
+    const explorerMore = document.getElementById("explorer-more");
+
+    const EXPLORER_PAGE_SIZE = 20;
+    let explorerSeverity = "";
+    let explorerOffset = 0;
+    let explorerRequest = 0;
+    let explorerTimer = null;
+    let sourceLabels = {};
+
+    function setupExplorer(sources) {
+        sourceLabels = Object.fromEntries(sources.map((s) => [s.name, s.label]));
+
+        const selected = explorerSource.value;
+        explorerSource.replaceChildren(new Option("Alle Quellen", ""));
+        for (const source of sources) {
+            explorerSource.appendChild(new Option(source.label, source.name));
+        }
+        explorerSource.value = sourceLabels[selected] ? selected : "";
+
+        explorer.hidden = false;
+        searchEvents(true);
+    }
+
+    // Quellenspezifische Zusatzinfos lesbar machen
+    function eventFacts(event) {
+        const d = event.data || {};
+        const facts = [];
+        const add = (label, value) => {
+            if (value === undefined || value === null || value === "") return;
+            if (Array.isArray(value)) {
+                if (value.length === 0) return;
+                value = value.join(", ");
+            }
+            facts.push([label, String(value)]);
+        };
+        const date = (value) => value ? fullDateFormat.format(new Date(value)) : null;
+        const yesNo = (value, yes, no) => value === true ? yes : value === false ? no : null;
+
+        if (event.source === "nvd") {
+            add("CVSS-Wert", d.cvss_score != null
+                ? d.cvss_score + (d.cvss_version ? " (CVSS " + d.cvss_version + ")" : "")
+                : null);
+            add("Status bei NVD", d.status);
+        } else if (event.source === "cisa_kev") {
+            add("Hersteller", d.vendor);
+            add("Produkt", d.product);
+            add("Schwachstellen-Typ", d.cwes);
+            add("Ransomware", yesNo(d.ransomware, "Wird für Ransomware genutzt", "Nicht bekannt"));
+            add("Frist für US-Behörden", date(d.due_date));
+        } else if (event.source === "hibp") {
+            add("Domain", d.domain);
+            add("Datum des Lecks", date(d.breach_date));
+            add("Betroffene Konten", d.affected_accounts != null
+                ? numberFormat.format(d.affected_accounts) : null);
+            add("Betroffene Daten", d.data_classes);
+            add("Bestätigt", yesNo(d.is_verified, "Ja", "Nein"));
+        } else {
+            for (const [key, value] of Object.entries(d)) {
+                add(key, typeof value === "object" && !Array.isArray(value)
+                    ? JSON.stringify(value) : value);
+            }
+        }
+        return facts;
+    }
+
+    function renderEventItem(event) {
+        const item = el("li");
+        const details = el("details");
+        const summary = el("summary");
+
+        summary.appendChild(el("time", null, dayFormat.format(new Date(event.date))));
+
+        const main = el("span", "event-main");
+        main.appendChild(el("span", "event-title", event.title));
+        // Bei NVD ist der Titel nur die CVE-Nummer, die Beschreibung sagt mehr
+        if (event.description) {
+            main.appendChild(el("span", "event-desc", event.description));
+        }
+        main.appendChild(el("span", "event-source", sourceLabels[event.source] || event.source));
+        summary.appendChild(main);
+
+        summary.appendChild(el(
+            "span",
+            "badge " + event.severity,
+            SEVERITY_LABELS[event.severity] || event.severity
+        ));
+        details.appendChild(summary);
+
+        const body = el("div", "event-body");
+        if (event.description) {
+            body.appendChild(el("p", null, event.description));
+        }
+
+        const facts = eventFacts(event);
+        if (facts.length > 0) {
+            const list = el("dl");
+            for (const [label, value] of facts) {
+                list.appendChild(el("dt", null, label));
+                list.appendChild(el("dd", null, value));
+            }
+            body.appendChild(list);
+        }
+
+        if (event.url) {
+            const link = el("a", "event-link", "Zur Quelle ↗");
+            link.href = event.url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            body.appendChild(link);
+        }
+
+        details.appendChild(body);
+        item.appendChild(details);
+        return item;
+    }
+
+    async function searchEvents(reset) {
+        if (reset) {
+            explorerOffset = 0;
+        }
+        // Antworten auf ältere Suchen verwerfen
+        const requestId = ++explorerRequest;
+
+        const params = new URLSearchParams({
+            limit: EXPLORER_PAGE_SIZE,
+            offset: explorerOffset,
+            days: explorerDays.value
+        });
+        const query = explorerQuery.value.trim();
+        if (query) params.set("q", query);
+        if (explorerSource.value) params.set("source", explorerSource.value);
+        if (explorerSeverity) params.set("severity", explorerSeverity);
+
+        explorerMore.disabled = true;
+        if (reset) {
+            explorerCount.textContent = "Suche läuft …";
+        }
+
+        try {
+            const response = await fetch("/api/feeds/events?" + params);
+            const data = await response.json().catch(() => null);
+
+            if (!response.ok) {
+                throw new Error(
+                    data && typeof data.detail === "string"
+                        ? data.detail
+                        : "Die Einträge konnten nicht geladen werden."
+                );
+            }
+            if (requestId !== explorerRequest) return;
+
+            if (reset) {
+                explorerList.replaceChildren();
+            }
+            for (const event of data.events) {
+                explorerList.appendChild(renderEventItem(event));
+            }
+            explorerOffset += data.events.length;
+
+            if (data.total === 0) {
+                explorerCount.textContent = "Keine Einträge gefunden.";
+            } else {
+                explorerCount.textContent =
+                    numberFormat.format(data.total) +
+                    (data.total === 1 ? " Eintrag" : " Einträge") +
+                    (explorerOffset < data.total
+                        ? ", die neuesten " + numberFormat.format(explorerOffset) + " werden angezeigt"
+                        : "");
+            }
+            explorerMore.hidden = explorerOffset >= data.total;
+
+        } catch (error) {
+            if (requestId !== explorerRequest) return;
+            explorerCount.textContent = error.message;
+            explorerMore.hidden = true;
+        } finally {
+            if (requestId === explorerRequest) {
+                explorerMore.disabled = false;
+            }
+        }
+    }
+
+    // Beim Tippen kurz warten, damit nicht jeder Buchstabe eine Anfrage auslöst
+    explorerQuery.addEventListener("input", () => {
+        clearTimeout(explorerTimer);
+        explorerTimer = setTimeout(() => searchEvents(true), 300);
+    });
+    explorerForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        clearTimeout(explorerTimer);
+        searchEvents(true);
+    });
+    explorerSource.addEventListener("change", () => searchEvents(true));
+    explorerDays.addEventListener("change", () => searchEvents(true));
+    explorerMore.addEventListener("click", () => searchEvents(false));
+
+    for (const chip of explorerChips) {
+        chip.addEventListener("click", () => {
+            explorerSeverity = chip.dataset.severity;
+            for (const other of explorerChips) {
+                other.setAttribute("aria-pressed", String(other === chip));
+            }
+            searchEvents(true);
+        });
+    }
+
+
+    // ----------------------------------
+    // ÜBERSICHT
+    // ----------------------------------
+
+    const TOOL_INFO = {
+        "tab-url": "Phishing- und Malware-Links erkennen, bevor du klickst.",
+        "tab-file": "Dateien auf bekannte Schadsoftware und Viren prüfen.",
+        "tab-password": "Starke Passwörter erstellen und bestehende prüfen.",
+        "tab-email": "Herausfinden, ob deine Adresse in Datenlecks steckt.",
+        "tab-feeds": "Neue Sicherheitslücken und Datenlecks der letzten 30 Tage."
+    };
+
+    function buildToolCards() {
+        const grid = document.getElementById("tool-grid");
+        for (const [tabId, text] of Object.entries(TOOL_INFO)) {
+            const tab = document.getElementById(tabId);
+            const card = el("button", "tool-card");
+            card.type = "button";
+            card.appendChild(tab.querySelector("svg").cloneNode(true));
+
+            const body = el("span");
+            body.appendChild(el("strong", null, tab.textContent.trim()));
+            body.appendChild(el("span", null, text));
+            card.appendChild(body);
+
+            card.addEventListener("click", () => selectTab(tab));
+            grid.appendChild(card);
+        }
+    }
+
+    function sparkline(daily) {
+        const width = 120;
+        const height = 28;
+        const max = Math.max(1, ...daily.map((day) => day.count));
+        const points = daily.map((day, i) => [
+            ((i / (daily.length - 1)) * width).toFixed(1),
+            (height - 2 - (day.count / max) * (height - 4)).toFixed(1)
+        ].join(","));
+
+        const svg = svgEl("svg", {
+            class: "spark",
+            viewBox: `0 0 ${width} ${height}`,
+            preserveAspectRatio: "none",
+            "aria-hidden": "true"
+        });
+        svg.appendChild(svgEl("polyline", { points: points.join(" ") }));
+        return svg;
+    }
+
+    function kpiTile(value, label, sub, tone, daily) {
+        const tile = el("button", "kpi" + (tone ? " " + tone : ""));
+        tile.type = "button";
+        tile.appendChild(el("span", "kpi-label", label));
+        tile.appendChild(el("strong", "kpi-value", value));
+        tile.appendChild(el("span", "kpi-sub", sub));
+        if (daily && daily.length > 1) {
+            tile.appendChild(sparkline(daily));
+        }
+        tile.addEventListener("click", () => selectTab(document.getElementById("tab-feeds")));
+        return tile;
+    }
+
+    function renderSpotlight(target, event) {
+        if (!event) {
+            target.hidden = true;
+            return;
+        }
+
+        target.replaceChildren();
+        target.appendChild(el("p", "eyebrow", "Aktuell im Fokus: zuletzt aktiv ausgenutzt"));
+
+        const title = el("a", "spotlight-title", event.title);
+        title.href = event.url || "#";
+        title.target = "_blank";
+        title.rel = "noopener";
+        target.appendChild(title);
+
+        if (event.description) {
+            target.appendChild(el("p", "spotlight-text", event.description));
+        }
+
+        const parts = [fullDateFormat.format(new Date(event.date))];
+        if (event.data && event.data.ransomware) {
+            parts.push("wird für Ransomware genutzt");
+        }
+        if (event.data && event.data.due_date) {
+            parts.push("US-Behörden müssen bis " +
+                fullDateFormat.format(new Date(event.data.due_date)) + " patchen");
+        }
+        target.appendChild(el("p", "spotlight-meta", parts.join(" · ")));
+        target.hidden = false;
+    }
+
+    async function loadHome() {
+        const kpis = document.getElementById("home-kpis");
+        const note = document.getElementById("home-kpi-note");
+        const spotlight = document.getElementById("home-spotlight");
+
+        try {
+            const data = await getSummary(false);
+            if (data.sources.length === 0) {
+                throw new Error(data.message || "Es wurden noch keine Daten gesammelt.");
+            }
+
+            const byName = Object.fromEntries(data.sources.map((s) => [s.name, s]));
+            const nvd = byName.nvd;
+            const kev = byName.cisa_kev;
+            const hibp = byName.hibp;
+
+            kpis.replaceChildren(
+                kpiTile(
+                    nvd ? numberFormat.format(nvd.total) : "–",
+                    "Neue Lücken", "CVEs der letzten 30 Tage", null, nvd && nvd.daily
+                ),
+                kpiTile(
+                    nvd ? numberFormat.format(nvd.by_severity.critical) : "–",
+                    "Davon kritisch", "CVSS-Wert 9 bis 10", "danger", null
+                ),
+                kpiTile(
+                    kev ? numberFormat.format(kev.total) : "–",
+                    "Aktiv ausgenutzt", "laut CISA, 30 Tage", "warning", kev && kev.daily
+                ),
+                kpiTile(
+                    hibp && hibp.affected_accounts ? compactFormat.format(hibp.affected_accounts) : "–",
+                    "Geleakte Konten",
+                    hibp ? hibp.total + (hibp.total === 1 ? " neues Datenleck" : " neue Datenlecks") : "",
+                    null, hibp && hibp.daily
+                )
+            );
+
+            const updated = lastUpdate(data.sources);
+            note.textContent = (updated ? "Stand: " + dateTimeFormat.format(updated) + ". " : "") +
+                "Ein Klick auf eine Kachel öffnet das Lagebild.";
+
+            renderSpotlight(spotlight, kev && kev.latest[0]);
+
+        } catch (error) {
+            kpis.replaceChildren();
+            note.textContent = "Lagebild gerade nicht verfügbar. " + error.message;
+            spotlight.hidden = true;
+        }
+    }
+
+
+    // ----------------------------------
+    // VERLAUF (nur im Browser, localStorage)
+    // ----------------------------------
+
+    const HISTORY_KEY = "securityhub-history";
+    const HISTORY_TABS = {
+        url: "tab-url",
+        file: "tab-file",
+        email: "tab-email",
+        password: "tab-password"
+    };
+    const BADGE_FOR_KIND = {
+        danger: "critical",
+        warning: "high",
+        ok: "low",
+        unknown: "unknown",
+        error: "unknown"
+    };
+    const relativeTime = new Intl.RelativeTimeFormat("de", { numeric: "auto" });
+
+    function readHistory() {
+        try {
+            const items = JSON.parse(localStorage.getItem(HISTORY_KEY));
+            return Array.isArray(items) ? items : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function writeHistory(items) {
+        try {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+        } catch {
+            // z. B. privates Fenster: Verlauf ist dann einfach nicht verfügbar
+        }
+    }
+
+    function maskEmail(email) {
+        const [name, domain] = email.split("@");
+        return name.slice(0, 1) + "•••@" + domain;
+    }
+
+    function rememberResult(type, label, target) {
+        const verdict = target.querySelector(".verdict");
+        if (!verdict) return;
+
+        const kind = Object.keys(BADGE_FOR_KIND).find((k) => verdict.classList.contains(k));
+        const title = verdict.querySelector(".verdict-title").textContent;
+
+        const items = readHistory().filter(
+            (item) => !(item.type === type && item.label === label)
+        );
+        items.unshift({ type, label, kind, title, time: Date.now() });
+        writeHistory(items.slice(0, 8));
+        renderHistory();
+    }
+
+    function timeAgo(time) {
+        const minutes = Math.round((time - Date.now()) / 60000);
+        if (minutes > -1) return "gerade eben";
+        if (minutes > -60) return relativeTime.format(minutes, "minute");
+        const hours = Math.round(minutes / 60);
+        if (hours > -24) return relativeTime.format(hours, "hour");
+        return relativeTime.format(Math.round(hours / 24), "day");
+    }
+
+    function renderHistory() {
+        const list = document.getElementById("history-list");
+        const items = readHistory();
+
+        document.getElementById("history-empty").hidden = items.length > 0;
+        document.getElementById("history-clear").hidden = items.length === 0;
+        list.replaceChildren();
+
+        for (const item of items) {
+            const tab = document.getElementById(HISTORY_TABS[item.type]);
+            const entry = el("li");
+            const button = el("button", "history-item");
+            button.type = "button";
+
+            if (tab) {
+                button.appendChild(tab.querySelector("svg").cloneNode(true));
+            }
+
+            const main = el("span", "history-main");
+            main.appendChild(el("span", "history-label", item.label));
+            main.appendChild(el("span", "history-time", timeAgo(item.time)));
+            button.appendChild(main);
+
+            button.appendChild(el(
+                "span", "badge " + (BADGE_FOR_KIND[item.kind] || "unknown"), item.title
+            ));
+
+            // Link-Prüfungen lassen sich mit einem Klick wiederholen
+            button.addEventListener("click", () => {
+                if (item.type === "url") {
+                    document.getElementById("url-input").value = item.label;
+                }
+                if (tab) selectTab(tab);
+            });
+
+            entry.appendChild(button);
+            list.appendChild(entry);
+        }
+    }
+
+    document.getElementById("history-clear").addEventListener("click", () => {
+        writeHistory([]);
+        renderHistory();
+    });
 
 
     // ----------------------------------
@@ -2141,7 +4002,9 @@
     // ----------------------------------
 
     const TAB_HASHES = {
+        "#start": "tab-home",
         "#link": "tab-url",
+        "#datei": "tab-file",
         "#passwort": "tab-password",
         "#email": "tab-email",
         "#lagebild": "tab-feeds"
@@ -2155,6 +4018,10 @@
     }
 
     window.addEventListener("hashchange", openTabFromHash);
+
+    buildToolCards();
+    renderHistory();
+    loadHome();
     openTabFromHash();
 </script>
 </body>

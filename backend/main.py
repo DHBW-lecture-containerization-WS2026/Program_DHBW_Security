@@ -6,18 +6,17 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, HttpUrl
-import secrets
-import string
-from pydantic import Field
 from urllib.parse import quote
 from pydantic import EmailStr
 
 from backend.feeds import router as feeds_router
 from backend.files import router as files_router
+from backend.passwords import router as passwords_router
 
 app = FastAPI(title="Security Hub")
 app.include_router(feeds_router)
 app.include_router(files_router)
+app.include_router(passwords_router)
 
 
 # Datenmodell für die URL-Eingabe
@@ -190,38 +189,6 @@ async def analyze_url(request: URLRequest):
             if matches
             else "Keine bekannte Bedrohung gefunden."
         )
-    }
-
-
-class PasswordGenerateRequest(BaseModel):
-    length: int = Field(default=20, ge=12, le=64)
-
-
-@app.post("/api/generate/password")
-def generate_password(request: PasswordGenerateRequest):
-
-    groups = [
-        string.ascii_lowercase,
-        string.ascii_uppercase,
-        string.digits,
-        "!@#$%&*?-_"
-    ]
-
-    alphabet = "".join(groups)
-
-    characters = [
-        secrets.choice(group)
-        for group in groups
-    ]
-
-    for _ in range(request.length - len(characters)):
-        characters.append(secrets.choice(alphabet))
-
-    secrets.SystemRandom().shuffle(characters)
-
-    return {
-        "password": "".join(characters),
-        "length": request.length
     }
 
 
