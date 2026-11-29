@@ -3,7 +3,7 @@ import ipaddress
 import os
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, HttpUrl
 from urllib.parse import quote
@@ -13,6 +13,7 @@ from backend.feeds import router as feeds_router
 from backend.files import router as files_router
 from backend.passwords import router as passwords_router
 from backend.hope import router as hope_router
+from backend.ratelimit import email_limit, url_limit
 
 app = FastAPI(title="Security Hub")
 app.include_router(feeds_router)
@@ -102,7 +103,7 @@ def local_url_warnings(url: HttpUrl) -> list[str]:
 
 # Unser erster Security-Checker
 
-@app.post("/api/analyze/url")
+@app.post("/api/analyze/url", dependencies=[Depends(url_limit)])
 async def analyze_url(request: URLRequest):
     api_key = os.getenv("GOOGLE_SAFE_BROWSING_API_KEY")
 
@@ -207,7 +208,7 @@ class EmailRequest(BaseModel):
     consent: bool = False
 
 
-@app.post("/api/analyze/email")
+@app.post("/api/analyze/email", dependencies=[Depends(email_limit)])
 async def analyze_email(request: EmailRequest):
 
     if not request.consent:

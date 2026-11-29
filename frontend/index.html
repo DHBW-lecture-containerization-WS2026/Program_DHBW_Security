@@ -1753,7 +1753,7 @@
             <h2>Ist diese Datei Schadsoftware?</h2>
             <p class="lead">
                 Wir gleichen den Fingerabdruck (SHA-256) der Datei mit Listen bekannter
-                Schadsoftware und bekannter, harmloser Dateien ab. Auf Wunsch scannt
+                Schadsoftware und einer Sammlung bekannter Dateien ab. Auf Wunsch scannt
                 zusätzlich der Virenscanner ClamAV die Datei selbst.
             </p>
 
@@ -2530,11 +2530,14 @@
                 "hast, prüfe deinen Rechner mit einem aktuellen Virenscanner.",
                 items, meta
             );
-        } else if (data.status === "known_good") {
+        } else if (data.status === "known_file") {
             renderVerdict(
-                fileResult, "ok", "Bekannte, harmlose Datei",
-                "Die Datei ist in einer Sammlung bekannter Software verzeichnet, " +
-                "z. B. aus Betriebssystemen oder offiziellen Paketen.",
+                fileResult, "unknown", "Bekannte Datei, keine Warnung",
+                "Die Datei steht auf keiner Warnliste und ist in einer Sammlung " +
+                "verbreiteter Dateien verzeichnet, z. B. aus Betriebssystemen oder " +
+                "Paketquellen. Das ist keine Garantie, dass sie harmlos ist: Dort " +
+                "stehen auch Admin- und Hacking-Tools. Entscheidend ist, woher du " +
+                "die Datei hast. Mehr Sicherheit gibt die gründliche Prüfung.",
                 items, meta
             );
         } else if (data.status === "no_threat_found") {
@@ -2555,8 +2558,8 @@
         } else if (data.status === "unknown") {
             renderVerdict(
                 fileResult, "unknown", "Unbekannte Datei",
-                "Die Datei steht auf keiner Warnliste und ist auch nicht als harmlos " +
-                "bekannt. Bei eigenen Dokumenten ist das normal. Bei Programmen aus " +
+                "Die Datei steht auf keiner Warnliste und ist auch nicht in der " +
+                "Sammlung bekannter Dateien. Bei eigenen Dokumenten ist das normal. Bei Programmen aus " +
                 "unbekannter Quelle hilft die gründliche Prüfung mit dem Virenscanner.",
                 items, meta
             );

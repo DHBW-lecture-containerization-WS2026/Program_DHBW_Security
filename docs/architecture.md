@@ -48,7 +48,22 @@ Aus welchen lauffähigen Teilen besteht der Security Hub?
 
 - **Schnell und privat:** Der Browser berechnet den SHA-256 der Datei (`crypto.subtle`, ohne https ein JavaScript-Fallback). Nur der Hash geht an `/api/analyze/file/hash`. Das Backend fragt parallel Team Cymru (DNS-TXT-Abfrage auf `<hash>.hash.cymru.com`) und CIRCL hashlookup (REST) ab.
 - **Gründlich:** Die Datei geht per Upload an `/api/analyze/file/scan` (max. 25 MB, `FILE_SCAN_MAX_MB`). Das Backend streamt sie per `INSTREAM`-Befehl an clamd und macht gleichzeitig den Hash-Abgleich. Die Datei wird nur im Speicher gehalten, nicht gespeichert.
-- Ergebnis: `malware_detected`, `known_good`, `no_threat_found` (nur mit ClamAV) oder `unknown`. Fällt eine Quelle aus, liefern die anderen trotzdem ein Ergebnis. Leere Dateien werden gar nicht erst abgefragt und liefern `empty_file`.
+- Ergebnis: `malware_detected`, `no_threat_found` (nur mit ClamAV), `known_file` oder `unknown`. `known_file` heißt nur, dass CIRCL die Datei kennt. CIRCL ist eine Sammlung verbreiteter Dateien, keine Gutliste, deshalb wird das neutral angezeigt und nicht als „harmlos“. Fällt eine Quelle aus, liefern die anderen trotzdem ein Ergebnis. Leere Dateien werden gar nicht erst abgefragt und liefern `empty_file`.
+
+### Rate Limiting
+
+Alle Endpunkte, die externe Dienste oder ClamAV ansprechen, sind begrenzt ([backend/ratelimit.py](../backend/ratelimit.py)). Es gibt jeweils ein Limit pro Client-IP und ein globales, das die gemeinsamen API-Kontingente auch gegen viele IPs schützt. Bei Überschreitung antwortet das Backend mit `429` und `Retry-After`.
+
+| Endpunkt | pro IP / Minute | gesamt / Minute |
+|---|---|---|
+| `/api/analyze/url` (Google) | 10 | 200 |
+| `/api/analyze/email` (XposedOrNot) | 5 | 60 |
+| `/api/analyze/file/hash` (Cymru, CIRCL) | 20 | 300 |
+| `/api/analyze/file/scan` (ClamAV) | 5 | 60 |
+| `/api/analyze/password/range/*` (Pwned Passwords) | 30 | 600 |
+| `/api/hope` (GetBible) | 10 | 200 |
+
+Die Zähler liegen im Speicher jeder Instanz. Bei mehreren Replicas gilt das Limit also pro Pod. `X-Forwarded-For` wird nicht ausgewertet, weil der Header fälschbar ist.
 
 ## Diagramme bearbeiten
 

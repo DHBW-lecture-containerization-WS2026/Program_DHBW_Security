@@ -20,8 +20,10 @@ import dns.asyncresolver
 import dns.exception
 import dns.resolver
 import httpx
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel, field_validator
+
+from backend.ratelimit import file_hash_limit, file_scan_limit
 
 router = APIRouter(prefix="/api/analyze/file", tags=["files"])
 
@@ -101,7 +103,7 @@ async def lookup_cymru(sha256: str) -> dict:
 
 
 # ----------------------------------
-# CIRCL hashlookup (bekannte, meist gutartige Dateien)
+# CIRCL hashlookup (Sammlung bekannter Dateien, keine geprüfte Gutliste)
 # ----------------------------------
 
 async def lookup_circl(sha256: str) -> dict:
@@ -219,11 +221,15 @@ def overall_status(cymru: dict, circl: dict, clamav: dict | None) -> str:
     ):
         return "malware_detected"
 
-    if circl.get("known"):
-        return "known_good"
-
+    # Ein sauberer Scan sagt mehr aus als "Datei ist bekannt"
     if clamav and clamav.get("available"):
         return "no_threat_found"
+
+    # CIRCL kennt die Datei. Das heißt nur, dass sie irgendwo verbreitet ist
+    # (Betriebssysteme, Paketquellen, ...), nicht dass sie harmlos ist.
+    # Dort stehen z. B. auch Admin- und Hacking-Tools.
+    if circl.get("known"):
+        return "known_file"
 
     return "unknown"
 
@@ -251,7 +257,7 @@ class HashRequest(BaseModel):
         return value
 
 
-@router.post("/hash")
+@router.post("/hash", dependencies=[Depends(file_hash_limit)])
 async def analyze_file_hash(request: HashRequest):
     if request.sha256 == EMPTY_SHA256:
         return {"sha256": request.sha256, "status": "empty_file", "sources": {}}
@@ -271,7 +277,7 @@ async def analyze_file_hash(request: HashRequest):
     }
 
 
-@router.post("/scan")
+@router.post("/scan", dependencies=[Depends(file_scan_limit)])
 async def scan_file(file: UploadFile = File(...)):
     limit = max_upload_bytes()
 

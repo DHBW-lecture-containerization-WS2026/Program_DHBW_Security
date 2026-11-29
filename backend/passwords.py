@@ -13,8 +13,10 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
-from fastapi import APIRouter, HTTPException, Path as PathParam
+from fastapi import APIRouter, Depends, HTTPException, Path as PathParam
 from pydantic import BaseModel, Field, model_validator
+
+from backend.ratelimit import password_range_limit
 
 router = APIRouter(tags=["passwords"])
 
@@ -126,7 +128,10 @@ def generate_passphrase(request: PassphraseRequest):
 # Leak-Check (Have I Been Pwned, k-Anonymität)
 # ----------------------------------
 
-@router.get("/api/analyze/password/range/{prefix}")
+@router.get(
+    "/api/analyze/password/range/{prefix}",
+    dependencies=[Depends(password_range_limit)],
+)
 async def pwned_range(
     prefix: str = PathParam(pattern="^[0-9A-Fa-f]{5}$"),
 ):

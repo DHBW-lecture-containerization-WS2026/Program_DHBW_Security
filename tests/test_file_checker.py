@@ -107,7 +107,7 @@ def test_hash_malware(monkeypatch, respx_mock, client):
     assert data["sources"]["cymru"]["last_seen"].startswith("2026-")
 
 
-def test_hash_known_good(monkeypatch, respx_mock, client):
+def test_hash_known_file(monkeypatch, respx_mock, client):
     fake_cymru(monkeypatch, txt=None)
     respx_mock.get(circl_url(CLEAN_SHA256)).mock(
         return_value=httpx.Response(
@@ -119,7 +119,7 @@ def test_hash_known_good(monkeypatch, respx_mock, client):
     response = client.post("/api/analyze/file/hash", json={"sha256": CLEAN_SHA256})
 
     data = response.json()
-    assert data["status"] == "known_good"
+    assert data["status"] == "known_file"
     assert data["sources"]["circl"]["file_name"] == "/usr/bin/openssl"
 
 
@@ -213,6 +213,22 @@ def test_scan_clean_file(clamd, monkeypatch, respx_mock, client):
     assert data["status"] == "no_threat_found"
     assert data["file_size"] == len(content)
     assert data["sources"]["clamav"] == {"available": True, "infected": False}
+
+
+def test_scan_clean_known_file(clamd, monkeypatch, respx_mock, client):
+    # ClamAV sauber und CIRCL kennt die Datei: der Scan ist das stärkere Ergebnis
+    fake_cymru(monkeypatch, txt=None)
+    respx_mock.get(url__startswith="https://hashlookup.circl.lu/").mock(
+        return_value=httpx.Response(200, json={"FileName": "/usr/bin/openssl"})
+    )
+
+    response = client.post(
+        "/api/analyze/file/scan", files={"file": ("openssl", b"binary")}
+    )
+
+    data = response.json()
+    assert data["status"] == "no_threat_found"
+    assert data["sources"]["circl"]["known"] is True
 
 
 def test_scan_empty_file(client):

@@ -1,7 +1,9 @@
 import random
 
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+
+from backend.ratelimit import hope_limit
 
 router = APIRouter()
 
@@ -21,7 +23,7 @@ PASSAGES = [
 ]
 
 
-@router.get("/api/hope")
+@router.get("/api/hope", dependencies=[Depends(hope_limit)])
 async def get_hope():
 
     book, chapter, start, end, reference = random.choice(PASSAGES)
