@@ -2449,9 +2449,21 @@
     }
 
     function renderFileResult(data, file) {
-        const items = sourceLines(data.sources);
         const meta = (file ? file.name + " · " + formatSize(file.size) + " · " : "") +
             "SHA-256: " + data.sha256;
+
+        if (data.status === "empty_file") {
+            renderVerdict(
+                fileResult, "unknown", "Leere Datei",
+                "Die Datei hat keinen Inhalt, es gibt also nichts zu prüfen.",
+                [], meta
+            );
+            return;
+        }
+
+        const items = sourceLines(data.sources);
+        // gründliche Prüfung gewählt, aber ClamAV war (noch) nicht erreichbar
+        const notScanned = data.sources.clamav && !data.sources.clamav.available;
 
         if (data.status === "malware_detected") {
             renderVerdict(
@@ -2472,6 +2484,14 @@
                 fileResult, "ok", "Nichts gefunden",
                 "ClamAV hat keine Schadsoftware gefunden und die Datei steht auf " +
                 "keiner Warnliste. Ganz neue Schadsoftware kann trotzdem unerkannt bleiben.",
+                items, meta
+            );
+        } else if (notScanned) {
+            renderVerdict(
+                fileResult, "unknown", "Nicht gescannt",
+                "Der Virenscanner war nicht erreichbar. Nach dem Start braucht er " +
+                "ein paar Minuten, bis seine Signaturen geladen sind. Das Ergebnis " +
+                "unten stammt nur aus dem Abgleich des Fingerabdrucks.",
                 items, meta
             );
         } else if (data.status === "unknown") {

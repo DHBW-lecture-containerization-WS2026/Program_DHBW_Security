@@ -31,5 +31,36 @@ jobs:
       - name: Build Airflow Docker image
         run: docker build -f airflow/Dockerfile -t security-hub-airflow:test .
 
-      #- name: Build frontend Docker image
-      #  run: docker build -t security-hub-frontend:test ./frontend
+  # Nur auf main: eigene Images bauen und in die ghcr pushen.
+  push-images:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push backend image
+        run: |
+          IMAGE=ghcr.io/dhbw-lecture-containerization-ws2026/security-hub-backend
+          docker build -t $IMAGE:latest -t $IMAGE:${{ github.sha }} .
+          docker push $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}
+
+      - name: Build and push Airflow image
+        run: |
+          IMAGE=ghcr.io/dhbw-lecture-containerization-ws2026/security-hub-airflow
+          docker build -f airflow/Dockerfile -t $IMAGE:latest -t $IMAGE:${{ github.sha }} .
+          docker push $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}

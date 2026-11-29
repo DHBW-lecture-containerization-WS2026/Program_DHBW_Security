@@ -145,6 +145,16 @@ def test_hash_unknown(monkeypatch, respx_mock, client):
     assert response.json()["status"] == "unknown"
 
 
+def test_hash_empty_file(client):
+    # Team Cymru listet den Hash der leeren Datei als Malware, deshalb wird
+    # er gar nicht erst abgefragt (hier bewusst ohne Mocks)
+    response = client.post(
+        "/api/analyze/file/hash", json={"sha256": files.EMPTY_SHA256}
+    )
+
+    assert response.json()["status"] == "empty_file"
+
+
 def test_hash_one_source_down(monkeypatch, respx_mock, client):
     fake_cymru(monkeypatch, fail=True)
     respx_mock.get(circl_url(CLEAN_SHA256)).mock(return_value=httpx.Response(404))
@@ -203,6 +213,17 @@ def test_scan_clean_file(clamd, monkeypatch, respx_mock, client):
     assert data["status"] == "no_threat_found"
     assert data["file_size"] == len(content)
     assert data["sources"]["clamav"] == {"available": True, "infected": False}
+
+
+def test_scan_empty_file(client):
+    # Kein clamd nötig: bei 0 Byte kehrt der Endpunkt vorher zurück
+    response = client.post(
+        "/api/analyze/file/scan", files={"file": ("leer.txt", b"")}
+    )
+
+    data = response.json()
+    assert data["status"] == "empty_file"
+    assert data["file_size"] == 0
 
 
 def test_scan_too_large(monkeypatch, client):

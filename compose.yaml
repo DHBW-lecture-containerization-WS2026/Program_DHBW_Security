@@ -77,7 +77,8 @@ services:
   # Virenscanner für hochgeladene Dateien. Nur intern erreichbar (Port 3310),
   # freshclam im Container aktualisiert die Signaturen automatisch.
   clamav:
-    image: clamav/clamav:1.5.4
+    # "-debian", weil es das Standard-Image nur für amd64 gibt (kein ARM-Mac)
+    image: clamav/clamav:1.5.4-debian
     volumes:
       - clamav-db:/var/lib/clamav
     # Das Image bringt einen eigenen HEALTHCHECK mit (clamdcheck.sh)

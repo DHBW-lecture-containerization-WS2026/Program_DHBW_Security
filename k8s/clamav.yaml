@@ -33,7 +33,7 @@ spec:
     spec:
       containers:
         - name: clamav
-          image: clamav/clamav:1.5.4
+          image: clamav/clamav:1.5.4-debian
           ports:
             - containerPort: 3310
           volumeMounts:

@@ -185,6 +185,9 @@ def feeds_events(
 
     with database() as conn:
         try:
+            # Nur die Werte durchsuchen, nicht die Feldnamen: sonst trifft
+            # "ransomware" jeden KEV-Eintrag (das Feld heißt so). Ja/Nein-Felder
+            # zählen über ihren Namen, aber nur wenn sie zutreffen (Wert true).
             rows = conn.execute(
                 """
                 SELECT *, count(*) OVER () AS total_count
@@ -197,7 +200,12 @@ def feeds_events(
                        OR title ILIKE %(pattern)s
                        OR description ILIKE %(pattern)s
                        OR external_id ILIKE %(pattern)s
-                       OR data::text ILIKE %(pattern)s)
+                       OR EXISTS (
+                           SELECT 1 FROM jsonb_each_text(data) AS field
+                           WHERE (field.value NOT IN ('true', 'false')
+                                  AND field.value ILIKE %(pattern)s)
+                              OR (field.value = 'true' AND field.key ILIKE %(pattern)s)
+                       ))
                 ORDER BY event_date DESC, external_id
                 LIMIT %(limit)s OFFSET %(offset)s
                 """,

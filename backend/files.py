@@ -30,6 +30,10 @@ CYMRU_ZONE = "hash.cymru.com"
 
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 
+# Hash der leeren Datei. Team Cymru führt ihn als Malware, eine Datei ohne
+# Inhalt kann aber nichts anrichten. Deshalb wird sie gar nicht erst abgefragt.
+EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
+
 # clamd erwartet die Datei in Blöcken mit vorangestellter Länge (4 Byte)
 CLAMAV_CHUNK_SIZE = 64 * 1024
 UPLOAD_READ_SIZE = 1024 * 1024
@@ -249,6 +253,9 @@ class HashRequest(BaseModel):
 
 @router.post("/hash")
 async def analyze_file_hash(request: HashRequest):
+    if request.sha256 == EMPTY_SHA256:
+        return {"sha256": request.sha256, "status": "empty_file", "sources": {}}
+
     cymru, circl = await hash_lookups(request.sha256)
 
     if not cymru["available"] and not circl["available"]:
@@ -279,6 +286,15 @@ async def scan_file(file: UploadFile = File(...)):
                 detail=f"Die Datei ist größer als {limit // (1024 * 1024)} MB.",
             )
         parts.append(chunk)
+
+    if size == 0:
+        return {
+            "sha256": EMPTY_SHA256,
+            "file_name": file.filename,
+            "file_size": 0,
+            "status": "empty_file",
+            "sources": {},
+        }
 
     data = b"".join(parts)
     sha256 = hashlib.sha256(data).hexdigest()

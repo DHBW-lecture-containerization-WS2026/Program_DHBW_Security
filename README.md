@@ -102,7 +102,7 @@ kubectl apply -f k8s/
 - `security-hub-backend`: FastAPI-App, liefert auch das Frontend aus. [Dockerfile](Dockerfile)
 - `security-hub-airflow`: Airflow mit dem DAG und dem Pipeline-Code. [airflow/Dockerfile](airflow/Dockerfile)
 - `postgres:17-alpine`: Datenbank, fertiges Image von Docker Hub
-- `clamav/clamav:1.5.4`: Virenscanner für den Datei-Check, fertiges Image von Docker Hub
+- `clamav/clamav:1.5.4-debian`: Virenscanner für den Datei-Check, fertiges Image von Docker Hub
 
 Name in der ghcr: `ghcr.io/dhbw-lecture-containerization-ws2026/<image>:latest`
 
