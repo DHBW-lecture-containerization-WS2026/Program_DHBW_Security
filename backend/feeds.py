@@ -2,6 +2,7 @@
 
 import os
 from contextlib import contextmanager
+from datetime import datetime
 
 import psycopg
 from fastapi import APIRouter, HTTPException, Query
@@ -10,6 +11,11 @@ from psycopg.rows import dict_row
 router = APIRouter(prefix="/api/feeds", tags=["feeds"])
 
 SEVERITIES = ("critical", "high", "medium", "low", "unknown")
+
+# Hersteller ("vendor") gibt es als strukturiertes Feld nur in dieser Quelle.
+# Alle Hersteller-Abfragen schränken darauf ein, damit sie nicht über die
+# zehntausenden NVD-Einträge scannen müssen (die kein vendor-Feld haben).
+VENDOR_SOURCE = "cisa_kev"
 NO_DATA_MESSAGE = (
     "Noch keine Daten vorhanden. Der Airflow-DAG 'security_feeds' "
     "ist noch nicht gelaufen."
@@ -177,11 +183,13 @@ def feeds_events(
     source: str | None = None,
     severity: str | None = Query(default=None, pattern="^(critical|high|medium|low|unknown)$"),
     q: str | None = Query(default=None, max_length=100),
+    vendor: str | None = Query(default=None, max_length=100),
     days: int | None = Query(default=None, ge=1, le=30),
     limit: int = Query(default=20, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ):
     search = q.strip() if q and q.strip() else None
+    vendor = vendor.strip() if vendor and vendor.strip() else None
 
     with database() as conn:
         try:
@@ -194,6 +202,12 @@ def feeds_events(
                 FROM security_events
                 WHERE (%(source)s::text IS NULL OR source = %(source)s)
                   AND (%(severity)s::text IS NULL OR severity = %(severity)s)
+                  -- Hersteller-Filter: nur die Quelle mit vendor-Feld (siehe
+                  -- VENDOR_SOURCE), damit Filter und Hersteller-Liste dieselbe
+                  -- Menge zeigen. Freitext im Titel/Text läuft über die Suche (q).
+                  AND (%(vendor)s::text IS NULL
+                       OR (source = %(vendor_source)s
+                           AND lower(data->>'vendor') = lower(%(vendor)s)))
                   AND (%(days)s::int IS NULL
                        OR event_date >= now() - make_interval(days => %(days)s::int))
                   AND (%(pattern)s::text IS NULL
@@ -212,6 +226,8 @@ def feeds_events(
                 {
                     "source": source,
                     "severity": severity,
+                    "vendor": vendor,
+                    "vendor_source": VENDOR_SOURCE,
                     "days": days,
                     "pattern": like_pattern(search) if search else None,
                     "limit": limit,
@@ -227,3 +243,65 @@ def feeds_events(
             "limit": limit,
             "offset": offset,
         }
+
+
+@router.get("/vendors")
+def feeds_vendors():
+    """Hersteller, die man im Lagebild verfolgen kann (aus CISA KEV)."""
+    with database() as conn:
+        try:
+            rows = conn.execute(
+                """
+                SELECT data->>'vendor' AS vendor, count(*) AS count
+                FROM security_events
+                WHERE source = %(vendor_source)s
+                  AND data->>'vendor' IS NOT NULL AND data->>'vendor' <> ''
+                GROUP BY data->>'vendor'
+                ORDER BY count DESC, vendor
+                """,
+                {"vendor_source": VENDOR_SOURCE},
+            ).fetchall()
+        except psycopg.errors.UndefinedTable:
+            return {"vendors": []}
+
+        return {
+            "vendors": [
+                {"name": row["vendor"], "count": row["count"]} for row in rows
+            ]
+        }
+
+
+@router.get("/updates")
+def feeds_updates(
+    vendor: list[str] = Query(default=[]),
+    since: datetime | None = None,
+):
+    """Zählt neue Einträge für die verfolgten Hersteller seit 'since'.
+
+    Treibt das Badge und die Benachrichtigung im Lagebild. Ohne 'since'
+    (erster Besuch) gibt es nichts Neues, der Client merkt sich dann den
+    Zeitpunkt und zählt ab dem nächsten Mal.
+    """
+    vendors = [v.strip() for v in vendor if v and v.strip()][:50]
+    if not vendors:
+        return {"total": 0, "by_vendor": {}}
+
+    with database() as conn:
+        try:
+            rows = conn.execute(
+                """
+                SELECT v.vendor AS vendor, count(e.external_id) AS count
+                FROM unnest(%(vendors)s::text[]) AS v(vendor)
+                LEFT JOIN security_events e
+                       ON e.source = %(vendor_source)s
+                      AND lower(e.data->>'vendor') = lower(v.vendor)
+                      AND (%(since)s::timestamptz IS NULL OR e.event_date > %(since)s)
+                GROUP BY v.vendor
+                """,
+                {"vendors": vendors, "since": since, "vendor_source": VENDOR_SOURCE},
+            ).fetchall()
+        except psycopg.errors.UndefinedTable:
+            return {"total": 0, "by_vendor": {}}
+
+        by_vendor = {row["vendor"]: row["count"] for row in rows}
+        return {"total": sum(by_vendor.values()), "by_vendor": by_vendor}

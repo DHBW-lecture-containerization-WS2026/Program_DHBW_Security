@@ -1227,9 +1227,133 @@
             font-size: 0.9rem;
         }
 
+        /* Quellen nebeneinander statt untereinander (weniger Scrollen) */
+        #feeds-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+            gap: 18px;
+        }
+
         .feed {
-            padding: 24px 0 28px;
-            border-top: 1px solid var(--line);
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface);
+        }
+
+        /* ---------- Hersteller folgen ---------- */
+
+        .follow {
+            margin-bottom: 24px;
+            padding: 18px 20px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #f7f9f7;
+        }
+
+        .follow h3 {
+            margin: 0 0 4px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 1.15rem;
+        }
+
+        .follow > p {
+            margin: 0 0 14px;
+            color: var(--muted);
+            font-size: 0.9rem;
+            max-width: 60ch;
+        }
+
+        .follow-add-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .follow-add-row select {
+            flex: 1 1 220px;
+            min-width: 0;
+        }
+
+        .follow-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 14px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .follow-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 6px 5px 13px;
+            border: 1.5px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .follow-chip .count {
+            color: var(--muted);
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .follow-chip button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border: none;
+            border-radius: 999px;
+            background: var(--line);
+            color: var(--ink);
+            font: inherit;
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .follow-chip button:hover {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .follow-empty {
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .follow-note {
+            margin: 12px 0 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .follow-note.has-new {
+            color: var(--danger);
+        }
+
+        /* Badge am Lagebild-Tab, wenn es neue Einträge gibt */
+        .tab-badge {
+            margin-left: auto;
+            min-width: 20px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: var(--danger);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
         }
 
         .feed-head {
@@ -1675,6 +1799,7 @@
                     <path d="M4 20 V12 M10 20 V5 M16 20 V9 M22 20 H2"/>
                 </svg>
                 Lagebild
+                <span class="tab-badge" id="feeds-badge" hidden></span>
             </button>
         </div>
 
@@ -1983,6 +2108,27 @@
                 Die Daten werden täglich automatisch abgerufen.
             </p>
 
+            <section class="follow" id="follow">
+                <h3>Hersteller folgen</h3>
+                <p>
+                    Folge einem Hersteller und sieh am Lagebild-Tab, sobald es
+                    neue Einträge dazu gibt.
+                </p>
+                <div class="follow-add-row">
+                    <label class="visually-hidden" for="follow-add">Hersteller auswählen</label>
+                    <select id="follow-add">
+                        <option value="">Hersteller auswählen …</option>
+                    </select>
+                    <button class="secondary" id="follow-add-btn" type="button">Folgen</button>
+                    <button class="secondary" id="follow-notify" type="button" hidden>
+                        Benachrichtigungen erlauben
+                    </button>
+                </div>
+                <ul class="follow-chips" id="follow-chips"></ul>
+                <p class="follow-empty" id="follow-empty">Du folgst noch keinem Hersteller.</p>
+                <p class="follow-note" id="follow-note" role="status" aria-live="polite"></p>
+            </section>
+
             <div class="feeds-toolbar">
                 <span id="feeds-status" role="status" aria-live="polite"></span>
                 <button id="feeds-refresh" class="secondary" type="button">
@@ -2004,6 +2150,10 @@
                     <label class="visually-hidden" for="explorer-source">Quelle</label>
                     <select id="explorer-source">
                         <option value="">Alle Quellen</option>
+                    </select>
+                    <label class="visually-hidden" for="explorer-vendor">Hersteller</label>
+                    <select id="explorer-vendor">
+                        <option value="">Alle Hersteller</option>
                     </select>
                     <label class="visually-hidden" for="explorer-days">Zeitraum</label>
                     <select id="explorer-days">
@@ -2066,8 +2216,9 @@
         tab.focus();
 
         // Lagebild erst laden, wenn der Tab das erste Mal geöffnet wird
-        if (tab.id === "tab-feeds" && !feedsLoaded) {
-            loadFeeds();
+        if (tab.id === "tab-feeds") {
+            if (!feedsLoaded) loadFeeds();
+            markFeedsViewed();
         }
 
         // Zeitangaben im Verlauf aktualisieren
@@ -3557,7 +3708,7 @@
         }
 
         if (source.latest.length > 0) {
-            section.appendChild(renderLatest(source.latest));
+            section.appendChild(renderLatest(source.latest.slice(0, 3)));
         }
 
         return section;
@@ -3686,6 +3837,7 @@
     const explorerForm = document.getElementById("explorer-form");
     const explorerQuery = document.getElementById("explorer-q");
     const explorerSource = document.getElementById("explorer-source");
+    const explorerVendor = document.getElementById("explorer-vendor");
     const explorerDays = document.getElementById("explorer-days");
     const explorerChips = Array.from(document.querySelectorAll("#explorer-chips button"));
     const explorerCount = document.getElementById("explorer-count");
@@ -3710,6 +3862,7 @@
         explorerSource.value = sourceLabels[selected] ? selected : "";
 
         explorer.hidden = false;
+        loadVendorOptions();
         searchEvents(true);
     }
 
@@ -3821,6 +3974,7 @@
         const query = explorerQuery.value.trim();
         if (query) params.set("q", query);
         if (explorerSource.value) params.set("source", explorerSource.value);
+        if (explorerVendor.value) params.set("vendor", explorerVendor.value);
         if (explorerSeverity) params.set("severity", explorerSeverity);
 
         explorerMore.disabled = true;
@@ -3883,6 +4037,7 @@
         searchEvents(true);
     });
     explorerSource.addEventListener("change", () => searchEvents(true));
+    explorerVendor.addEventListener("change", () => searchEvents(true));
     explorerDays.addEventListener("change", () => searchEvents(true));
     explorerMore.addEventListener("click", () => searchEvents(false));
 
@@ -3895,6 +4050,220 @@
             searchEvents(true);
         });
     }
+
+
+    // ----------------------------------
+    // HERSTELLER FOLGEN + BENACHRICHTIGUNGEN
+    // ----------------------------------
+
+    const FOLLOW_KEY = "security-hub-follow";
+    const SEEN_KEY = "security-hub-feeds-seen";
+
+    const feedsBadge = document.getElementById("feeds-badge");
+    const followAdd = document.getElementById("follow-add");
+    const followAddBtn = document.getElementById("follow-add-btn");
+    const followNotify = document.getElementById("follow-notify");
+    const followChips = document.getElementById("follow-chips");
+    const followEmpty = document.getElementById("follow-empty");
+    const followNote = document.getElementById("follow-note");
+
+    const notifySupported = "Notification" in window;
+    let vendorCounts = {};   // Herstellername -> Anzahl Einträge (aus /vendors)
+
+    function loadFollows() {
+        try {
+            const value = JSON.parse(localStorage.getItem(FOLLOW_KEY));
+            return Array.isArray(value) ? value : [];
+        } catch {
+            return [];
+        }
+    }
+    function saveFollows(list) {
+        try { localStorage.setItem(FOLLOW_KEY, JSON.stringify(list)); } catch {}
+    }
+    function getSeen() {
+        try { return localStorage.getItem(SEEN_KEY); } catch { return null; }
+    }
+    function markSeen() {
+        try { localStorage.setItem(SEEN_KEY, new Date().toISOString()); } catch {}
+    }
+
+    function setBadge(count) {
+        if (count > 0) {
+            feedsBadge.textContent = count > 99 ? "99+" : String(count);
+            feedsBadge.hidden = false;
+            feedsBadge.setAttribute("aria-label", count + " neue Einträge");
+        } else {
+            feedsBadge.textContent = "";
+            feedsBadge.hidden = true;
+            feedsBadge.removeAttribute("aria-label");
+        }
+    }
+
+    // Hersteller aus dem Backend holen und in beide Auswahllisten füllen
+    async function loadVendorOptions() {
+        try {
+            const response = await fetch("/api/feeds/vendors");
+            const data = await response.json().catch(() => null);
+            if (!response.ok || !data) return;
+            vendorCounts = Object.fromEntries(
+                (data.vendors || []).map((v) => [v.name, v.count])
+            );
+        } catch {
+            return;
+        }
+
+        const names = Object.keys(vendorCounts);
+
+        // Hersteller-Filter im Explorer
+        const selected = explorerVendor.value;
+        explorerVendor.replaceChildren(new Option("Alle Hersteller", ""));
+        for (const name of names) {
+            explorerVendor.appendChild(new Option(name, name));
+        }
+        explorerVendor.value = names.includes(selected) ? selected : "";
+
+        renderFollows();
+    }
+
+    function renderFollows() {
+        const follows = loadFollows();
+        const names = Object.keys(vendorCounts);
+
+        // Auswahl zum Folgen: nur Hersteller, denen man noch nicht folgt
+        followAdd.replaceChildren(new Option("Hersteller auswählen …", ""));
+        for (const name of names) {
+            if (follows.includes(name)) continue;
+            const label = vendorCounts[name]
+                ? name + " (" + numberFormat.format(vendorCounts[name]) + ")"
+                : name;
+            followAdd.appendChild(new Option(label, name));
+        }
+        followAdd.disabled = names.length === 0;
+
+        // Chips der verfolgten Hersteller
+        followChips.replaceChildren();
+        for (const name of follows) {
+            const chip = el("li", "follow-chip");
+            chip.appendChild(el("span", null, name));
+            if (vendorCounts[name]) {
+                chip.appendChild(el("span", "count", numberFormat.format(vendorCounts[name])));
+            }
+            const remove = el("button", null, "×");
+            remove.type = "button";
+            remove.setAttribute("aria-label", name + " nicht mehr folgen");
+            remove.addEventListener("click", () => unfollow(name));
+            chip.appendChild(remove);
+            followChips.appendChild(chip);
+        }
+
+        followEmpty.hidden = follows.length > 0;
+
+        // Benachrichtigungs-Button nur zeigen, wenn es etwas zu erlauben gibt
+        followNotify.hidden = !(notifySupported
+            && follows.length > 0
+            && Notification.permission === "default");
+    }
+
+    function follow(name) {
+        if (!name) return;
+        const follows = loadFollows();
+        if (follows.includes(name)) return;
+        // Beim ersten Hersteller ab jetzt zählen, nicht rückwirkend
+        if (follows.length === 0 && !getSeen()) markSeen();
+        follows.push(name);
+        saveFollows(follows);
+        renderFollows();
+        checkUpdates(false);
+    }
+
+    function unfollow(name) {
+        saveFollows(loadFollows().filter((v) => v !== name));
+        renderFollows();
+        checkUpdates(false);
+    }
+
+    followAddBtn.addEventListener("click", () => {
+        follow(followAdd.value);
+        followAdd.value = "";
+    });
+
+    followNotify.addEventListener("click", async () => {
+        try {
+            await Notification.requestPermission();
+        } catch {}
+        renderFollows();
+        checkUpdates(false);
+    });
+
+    // Neue Einträge für die verfolgten Hersteller zählen -> Badge + Hinweis
+    async function checkUpdates(allowNotify) {
+        const follows = loadFollows();
+        if (follows.length === 0) {
+            setBadge(0);
+            followNote.textContent = "";
+            followNote.classList.remove("has-new");
+            return;
+        }
+
+        const since = getSeen();
+        if (!since) {
+            // Erster Besuch: ab jetzt zählen, nichts nachmelden
+            markSeen();
+            setBadge(0);
+            return;
+        }
+
+        const params = new URLSearchParams();
+        for (const name of follows) params.append("vendor", name);
+        params.set("since", since);
+
+        try {
+            const response = await fetch("/api/feeds/updates?" + params);
+            const data = await response.json().catch(() => null);
+            if (!response.ok || !data) return;
+
+            const total = data.total || 0;
+            setBadge(total);
+
+            if (total > 0) {
+                followNote.textContent = total === 1
+                    ? "1 neuer Eintrag seit deinem letzten Besuch."
+                    : numberFormat.format(total) + " neue Einträge seit deinem letzten Besuch.";
+                followNote.classList.add("has-new");
+
+                if (allowNotify && notifySupported && Notification.permission === "granted") {
+                    try {
+                        new Notification("Security Hub", {
+                            body: total === 1
+                                ? "Ein neuer Eintrag für einen deiner Hersteller."
+                                : total + " neue Einträge für deine Hersteller.",
+                            tag: "security-hub-feeds"
+                        });
+                    } catch {}
+                }
+            } else {
+                followNote.textContent = "Keine neuen Einträge seit deinem letzten Besuch.";
+                followNote.classList.remove("has-new");
+            }
+        } catch {
+            // Updates sind optional, Fehler hier still ignorieren
+        }
+    }
+
+    // Öffnet man das Lagebild, gilt alles als gesehen
+    function markFeedsViewed() {
+        markSeen();
+        setBadge(0);
+        if (loadFollows().length > 0) {
+            followNote.textContent = "Keine neuen Einträge seit deinem letzten Besuch.";
+            followNote.classList.remove("has-new");
+        }
+    }
+
+    // Chips sofort aus dem Speicher zeigen, Zähler kommen beim Laden dazu
+    renderFollows();
+    checkUpdates(true);
 
 
     // ----------------------------------

@@ -43,3 +43,35 @@ def test_feeds_events_invalid_search(client):
     assert client.get("/api/feeds/events?days=0").status_code == 422
     assert client.get("/api/feeds/events?days=31").status_code == 422
     assert client.get("/api/feeds/events?q=" + "x" * 101).status_code == 422
+    assert client.get("/api/feeds/events?vendor=" + "x" * 101).status_code == 422
+
+
+# TEST: Updates ohne Hersteller geht ganz ohne Datenbank (leeres Ergebnis)
+def test_feeds_updates_without_vendors(monkeypatch, client):
+    monkeypatch.delenv("SECURITY_HUB_DATABASE_URL", raising=False)
+
+    response = client.get("/api/feeds/updates")
+
+    assert response.status_code == 200
+    assert response.json() == {"total": 0, "by_vendor": {}}
+
+
+# TEST: Updates mit Hersteller braucht die Datenbank
+def test_feeds_updates_needs_database(monkeypatch, client):
+    monkeypatch.delenv("SECURITY_HUB_DATABASE_URL", raising=False)
+
+    assert client.get("/api/feeds/updates?vendor=Microsoft").status_code == 503
+
+
+# TEST: Hersteller-Liste braucht die Datenbank
+def test_feeds_vendors_needs_database(monkeypatch, client):
+    monkeypatch.delenv("SECURITY_HUB_DATABASE_URL", raising=False)
+
+    assert client.get("/api/feeds/vendors").status_code == 503
+
+
+# TEST: Ungültiger Zeitstempel bei Updates wird abgelehnt
+def test_feeds_updates_invalid_since(client):
+    response = client.get("/api/feeds/updates?vendor=Microsoft&since=gestern")
+
+    assert response.status_code == 422
