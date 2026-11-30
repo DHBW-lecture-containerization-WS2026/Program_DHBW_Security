@@ -8,3 +8,4 @@ email-validator==2.4.0
 psycopg[binary]==3.3.9
 python-multipart==0.0.33
 dnspython==2.9.2
+prometheus-client==0.21.1

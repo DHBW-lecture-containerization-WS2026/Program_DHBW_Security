@@ -69,6 +69,7 @@ Erklärung zu beiden Diagrammen in [docs/architecture.md](docs/architecture.md).
 | `pipeline/` | ETL-Code: Quellen abrufen, normalisieren, speichern. Unabhängig von Airflow |
 | `airflow/` | Dockerfile und DAG `security_feeds` |
 | `db/init/` | SQL, das beim ersten Start der Datenbank läuft |
+| `monitoring/` | Prometheus-Config und Grafana-Dashboard |
 | `k8s/` | Kubernetes-Manifeste (PostgreSQL, Backend, Airflow, ClamAV) |
 | `tests/` | pytest-Tests |
 | `docs/` | C4-Diagramme und Architektur-Beschreibung |
@@ -84,12 +85,22 @@ docker compose up --build
 
 - Web-App: http://localhost:8000/app
 - Airflow: http://localhost:8080 (DAG `security_feeds` läuft beim Start einmal automatisch)
+- Grafana: http://localhost:3000 (Dashboard "Security Hub", ohne Login)
+- Prometheus: http://localhost:9090
 
 Der erste Abruf dauert ein paar Minuten, weil NVD ohne API-Key nur langsam abgefragt werden darf.
 
 Ohne Google-API-Key prüft der Tab "Link prüfen" nur mit den eigenen Regeln, der Abgleich mit Google Safe Browsing fehlt dann.
 
 ClamAV lädt beim ersten Start die Virensignaturen (ca. 300 MB, danach im Volume `clamav-db`) und braucht etwa 1 GB RAM. Bis er bereit ist, funktioniert im Tab "Datei prüfen" nur die schnelle Prüfung per Hash. Zum Ausprobieren eignet sich die [EICAR-Testdatei](https://www.eicar.org/download-anti-malware-testfile/), eine harmlose Datei, die jeder Virenscanner meldet.
+
+## Monitoring
+
+Das Backend stellt unter `/metrics` Prometheus-Metriken bereit: Anfragerate, Antwortzeiten, abgelehnte Rate-Limit-Anfragen und den Stand des Lagebilds.
+
+Datenquelle und Dashboard sind in Grafana vorkonfiguriert und das Login ist lokal abgeschaltet: einfach http://localhost:3000 öffnen, das Dashboard "Security Hub" liegt schon da. Config in `monitoring/`.
+
+Direkt nach dem Start sind die Panels leer. Die Anfrage-Panels füllen sich, sobald man die Web-App benutzt, die Lagebild-Panels, sobald der Airflow-DAG einmal durchgelaufen ist.
 
 ## Kubernetes Deployment Manifest
 

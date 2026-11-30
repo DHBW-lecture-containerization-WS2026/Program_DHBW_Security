@@ -28,6 +28,8 @@ Aus welchen lauffähigen Teilen besteht der Security Hub?
 | Virenscanner | ClamAV 1.5 | Scannt hochgeladene Dateien (clamd, TCP-Port 3310, nur intern). Aktualisiert seine Signaturen selbst |
 | Security-Datenbank | PostgreSQL 17 | Tabellen `sources`, `security_events`, `ingestion_runs` |
 | Airflow-Metadaten | PostgreSQL 17 | Interne Daten von Airflow (eigene Datenbank auf demselben Server) |
+| Prometheus | Prometheus | Scrapt alle 15 s die Metriken des Backends (`/metrics`) |
+| Grafana | Grafana | Zeigt die Metriken im Dashboard, Datenquelle und Dashboard vorkonfiguriert |
 
 ### Datenfluss Lagebild
 
@@ -64,6 +66,10 @@ Alle Endpunkte, die externe Dienste oder ClamAV ansprechen, sind begrenzt ([back
 | `/api/hope` (GetBible) | 10 | 200 |
 
 Die Zähler liegen im Speicher jeder Instanz. Bei mehreren Replicas gilt das Limit also pro Pod. `X-Forwarded-For` wird nicht ausgewertet, weil der Header fälschbar ist.
+
+### Monitoring
+
+Das Backend zählt jede HTTP-Anfrage (Route, Status, Dauer) und liefert sie unter `/metrics` im Prometheus-Format. Der Stand des Lagebilds (Einträge pro Quelle, Alter des letzten Abrufs) wird bei jedem Scrape direkt aus der Datenbank gelesen, es läuft also kein zusätzlicher Hintergrundprozess. Prometheus sammelt die Werte, Grafana stellt sie dar (`monitoring/`). Das Monitoring läuft nur im Compose-Stack, die Kubernetes-Manifeste enthalten es bewusst nicht.
 
 ## Diagramme bearbeiten
 

@@ -14,12 +14,14 @@ from backend.files import router as files_router
 from backend.passwords import router as passwords_router
 from backend.hope import router as hope_router
 from backend.ratelimit import email_limit, url_limit
+from backend.metrics import setup_metrics
 
 app = FastAPI(title="Security Hub")
 app.include_router(feeds_router)
 app.include_router(files_router)
 app.include_router(passwords_router)
 app.include_router(hope_router)
+setup_metrics(app)
 
 
 # Datenmodell für die URL-Eingabe
