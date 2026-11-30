@@ -46,7 +46,7 @@ Die Daten für das Lagebild holt ein Airflow-DAG einmal täglich und speichert s
 
 ### Status
 
-*In Bearbeitung*
+*Bereit zur Bewertung*
 
 ## C4 Diagramme
 
